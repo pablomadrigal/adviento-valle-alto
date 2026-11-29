@@ -1,0 +1,63 @@
+import { describe, it, expect } from 'vitest';
+import { VELAS, STEPS, PURPOSE_POOL, UNIVERSAL_PURPOSES, PASOS_PRUEBA } from '../../src/content/velas';
+import { pickVariant, pickPurposes } from '../../src/engine/rules';
+import { reduce, initialState, currentStep } from '../../src/engine/flow';
+import type { Marks } from '../../src/engine/types';
+
+describe('content', () => {
+  it('has the 4 velas in liturgical order with their colors', () => {
+    expect(VELAS.map((v) => v.name)).toEqual(['Esperanza', 'Paz', 'Alegría', 'Amor']);
+    expect(VELAS.map((v) => v.color)).toEqual(['purple', 'purple', 'pink', 'purple']);
+  });
+
+  it('every vela has exactly one luz and one ignite, ignite last among vela 1-3 steps', () => {
+    for (const n of [1, 2, 3, 4] as const) {
+      const vs = STEPS.filter((s) => s.vela === n);
+      expect(vs.filter((s) => s.kind === 'luz')).toHaveLength(1);
+      expect(vs.filter((s) => s.kind === 'ignite')).toHaveLength(1);
+      if (n < 4) expect(vs[vs.length - 1].kind).toBe('ignite');
+    }
+  });
+
+  it('every variant set resolves for every combination of marks', () => {
+    const ladrones = [undefined, ...(STEPS.find((s) => s.id === 'v2-ladron')!.options ?? [])];
+    for (const clima of ['dificil', 'mixto', 'bueno', undefined] as const)
+      for (const fe of ['cerca', 'lejos', undefined] as const)
+        for (const l of ladrones) {
+          const m: Marks = { clima, fe, ladron: l ? [l] : undefined };
+          for (const s of STEPS.filter((x) => x.variants)) expect(() => pickVariant(s.variants!, m)).not.toThrow();
+          expect(pickPurposes(m, PURPOSE_POOL, UNIVERSAL_PURPOSES)).toHaveLength(3);
+        }
+  });
+
+  it('after skipToEnd every remaining step is essential and the first is purpose', () => {
+    let s = reduce(initialState(), { type: 'start', a: 'A', b: 'B' }, STEPS);
+    s = reduce(s, { type: 'skipToEnd' }, STEPS);
+    expect(currentStep(s, STEPS)?.kind).toBe('purpose');
+    expect(STEPS.slice(s.stepIndex).every((x) => x.essential)).toBe(true);
+  });
+
+  it('has the step ids deriveMarks reads', () => {
+    const ids = STEPS.map((s) => s.id);
+    for (const id of ['v1-clima', 'v1-peso', 'v1-dios', 'v2-ladron', 'v4-necesidad']) expect(ids).toContain(id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('has no empty prompts or options, and every luz has a luzPrompt', () => {
+    for (const s of STEPS) {
+      expect(s.prompt.trim()).not.toBe('');
+      for (const o of s.options ?? []) expect(o.trim()).not.toBe('');
+      if (s.kind === 'luz') expect(s.luzPrompt?.trim()).toBeTruthy();
+      if (s.kind === 'selfGuess') expect(s.guessPrompt).toBeTruthy();
+    }
+    expect(UNIVERSAL_PURPOSES.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('vela 3 guessing steps are scored', () => {
+    expect(STEPS.filter((s) => s.vela === 3 && s.kind === 'selfGuess').every((s) => s.scored)).toBe(true);
+  });
+
+  it('exposes the playtest list of optional steps', () => {
+    expect(PASOS_PRUEBA.length).toBe(STEPS.filter((s) => !s.essential).length);
+  });
+});
