@@ -10,3 +10,6 @@ afterEach(() => {
     /* ignore */
   }
 });
+
+import { MotionGlobalConfig } from 'framer-motion';
+MotionGlobalConfig.skipAnimations = true;
