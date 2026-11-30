@@ -82,7 +82,10 @@ export function reduce(state: GameState, action: Action, steps: Step[]): GameSta
     case 'confirmHandoff':
       return { ...state, handoffPending: false };
     case 'next':
+      if (action.from !== undefined && steps[state.stepIndex]?.id !== action.from) return state;
       return enterStep(state, state.stepIndex + 1, steps);
+    case 'reopenFinal':
+      return { ...enterStep(state, steps.length - 1, steps), finished: false };
     case 'setLuz':
       return { ...state, luces: { ...state.luces, [action.vela]: action.text } };
     case 'ignite':

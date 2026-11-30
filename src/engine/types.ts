@@ -82,7 +82,8 @@ export type Action =
   | { type: 'answer'; stepId: string; who: Who | 'joint'; value: AnswerValue }
   | { type: 'guess'; stepId: string; who: Who; value: string }
   | { type: 'confirmHandoff' }
-  | { type: 'next' }
+  | { type: 'next'; from?: string }
+  | { type: 'reopenFinal' }
   | { type: 'setLuz'; vela: VelaN; text: string }
   | { type: 'ignite'; vela: VelaN }
   | { type: 'choosePurpose'; text: string }

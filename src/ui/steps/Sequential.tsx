@@ -12,7 +12,7 @@ export default function Sequential({ props, input, reveal }: { props: StepProps;
   const { step, state, marks, dispatch } = props;
   const ans = state.answers[step.id];
   const bothDone = partDone(step, ans, 'a') && partDone(step, ans, 'b');
-  const next = () => dispatch({ type: 'next' });
+  const next = () => dispatch({ type: 'next', from: step.id });
 
   if (!bothDone) {
     const who: Who = state.turn === 'b' ? 'b' : 'a';

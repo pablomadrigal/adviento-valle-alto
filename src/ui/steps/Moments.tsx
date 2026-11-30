@@ -53,7 +53,7 @@ export function FlipChallenge({ step, state, marks, dispatch }: StepProps) {
         </motion.button>
       ) : (
         <motion.div className="card" initial={{ rotateY: -180, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: 0.6 }}>
-          <Challenge text={fill(v.text, state)} seconds={v.seconds} onDone={() => dispatch({ type: 'next' })} />
+          <Challenge text={fill(v.text, state)} seconds={v.seconds} onDone={() => dispatch({ type: 'next', from: step.id })} />
         </motion.div>
       )}
     </div>
@@ -64,7 +64,7 @@ export function TimedChallenge({ step, state, marks, dispatch }: StepProps) {
   const v = step.variants ? pickVariant(step.variants, marks) : { text: step.prompt, seconds: 30 };
   return (
     <div className="card">
-      <Challenge text={fill(v.text, state)} seconds={v.seconds} onDone={() => dispatch({ type: 'next' })} />
+      <Challenge text={fill(v.text, state)} seconds={v.seconds} onDone={() => dispatch({ type: 'next', from: step.id })} />
     </div>
   );
 }
@@ -78,7 +78,7 @@ export function Silence({ step, state, marks, dispatch }: StepProps) {
       <p className="serif" style={{ fontSize: 24, color: '#dcd8ff' }}>“{vela.verse.text}”</p>
       <p className="small muted">{vela.verse.ref}</p>
       <p style={{ fontSize: 18 }}>{fill(text, state)}</p>
-      <button className="btn" onClick={() => dispatch({ type: 'next' })}>Amén</button>
+      <button className="btn" onClick={() => dispatch({ type: 'next', from: step.id })}>Amén</button>
     </motion.div>
   );
 }
@@ -89,7 +89,7 @@ export function Luz({ step, state, dispatch }: StepProps) {
   const save = () => {
     if (!text.trim()) return setErr(true);
     dispatch({ type: 'setLuz', vela: step.vela, text: text.trim() });
-    dispatch({ type: 'next' });
+    dispatch({ type: 'next', from: step.id });
   };
   return (
     <div>
@@ -113,15 +113,16 @@ function Finger({ id, name, active, done, onDown, onUp }: { id: string; name: st
       onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); onDown(); }}
       onPointerUp={onUp}
       onPointerCancel={onUp}
+      onContextMenu={(e) => e.preventDefault()}
       animate={{ scale: active ? 1.12 : 1 }}
       style={{
-        width: 104, height: 104, borderRadius: 52, display: 'grid', placeItems: 'center', touchAction: 'none', userSelect: 'none',
+        width: 104, height: 104, borderRadius: 52, display: 'grid', placeItems: 'center', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
         border: `3px ${active || done ? 'solid' : 'dashed'} ${active || done ? 'var(--gold-2)' : 'var(--purple)'}`,
         background: done ? 'var(--gold)' : active ? 'rgba(242,169,59,0.25)' : 'transparent',
         color: done ? 'var(--gold-ink)' : 'var(--muted)', fontWeight: 700,
       }}
     >
-      {name}
+      <span style={{ pointerEvents: 'none' }}>{name}</span>
     </motion.div>
   );
 }
@@ -152,7 +153,8 @@ export function Ignite({ step, state, dispatch }: StepProps) {
     if (lit || !act[w]) return;
     setAct((s) => ({ ...s, [w]: false }));
     clearTimeout(timer.current);
-    if (!turns && act.a && act.b) setFails((f) => f + 1);
+    const other = w === 'a' ? 'b' : 'a';
+    if (!turns && !act[other]) setFails((f) => f + 1);
   };
 
   const holding = !turns && act.a && act.b;
@@ -190,7 +192,7 @@ export function Ignite({ step, state, dispatch }: StepProps) {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <p className="serif" style={{ fontSize: 24, color: 'var(--gold-2)', margin: '4px 0' }}>¡Vela {velaDe(step.vela)} encendida!</p>
           {state.luces[step.vela] && <div className="card"><p className="small muted" style={{ margin: 0 }}>Su luz de esperanza</p><p className="serif" style={{ fontSize: 19, margin: '4px 0 0' }}>{state.luces[step.vela]}</p></div>}
-          <button className="btn" onClick={() => dispatch({ type: 'next' })}>Seguir</button>
+          <button className="btn" onClick={() => dispatch({ type: 'next', from: step.id })}>Seguir</button>
         </motion.div>
       ) : (
         <>
@@ -220,7 +222,7 @@ export function Purpose({ step, state, marks, dispatch }: StepProps) {
     const text = own !== null ? own.trim() : sel;
     if (!text) return setErr(true);
     dispatch({ type: 'choosePurpose', text });
-    dispatch({ type: 'next' });
+    dispatch({ type: 'next', from: step.id });
   };
   return (
     <div>

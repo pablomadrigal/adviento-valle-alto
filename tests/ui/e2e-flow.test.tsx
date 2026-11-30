@@ -60,6 +60,7 @@ describe('full game', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await startGame();
     fireEvent.click(screen.getByRole('button', { name: /Ir al final/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, ir al final' }));
     await tick(400);
     for (let i = 0; i < 40 && (await playOne()); i++);
     expect(screen.getByText('Esperen al guía para el cierre')).toBeInTheDocument();

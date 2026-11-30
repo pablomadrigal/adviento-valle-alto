@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Reorder } from 'framer-motion';
+import { Reorder, useDragControls } from 'framer-motion';
 import type { Who } from '../../engine/types';
 import type { StepProps } from '../stepProps';
 import { fill } from '../text';
@@ -47,7 +47,7 @@ export function JointChoice({ step, state, dispatch }: StepProps) {
       </div>
     );
   }
-  const next = () => dispatch({ type: 'next' });
+  const next = () => dispatch({ type: 'next', from: step.id });
   return (
     <div>
       <h2>{fill(step.prompt, state)}</h2>
@@ -160,6 +160,25 @@ export function SecretSlider(props: StepProps) {
   );
 }
 
+function RankItem({ it, i, move }: { it: string; i: number; move: (i: number, d: number) => void }) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item value={it} className="option" dragListener={false} dragControls={controls}>
+      <span
+        className="letter"
+        aria-label={`Arrastrar ${it}`}
+        onPointerDown={(e) => controls.start(e)}
+        style={{ touchAction: 'none', cursor: 'grab' }}
+      >
+        {i + 1}
+      </span>
+      <span style={{ flex: 1 }}>{it}</span>
+      <button className="link" aria-label={`Subir ${it}`} onClick={() => move(i, -1)} style={{ textDecoration: 'none', fontSize: 18 }}>▲</button>
+      <button className="link" aria-label={`Bajar ${it}`} onClick={() => move(i, 1)} style={{ textDecoration: 'none', fontSize: 18 }}>▼</button>
+    </Reorder.Item>
+  );
+}
+
 function RankInput({ title, hint, options, onConfirm }: { title: string; hint?: string; options: string[]; onConfirm: (v: string[]) => void }) {
   const [items, setItems] = useState(options);
   const move = (i: number, d: number) => {
@@ -175,12 +194,7 @@ function RankInput({ title, hint, options, onConfirm }: { title: string; hint?: 
       {hint && <p className="small muted">{hint}</p>}
       <Reorder.Group axis="y" values={items} onReorder={setItems} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {items.map((it, i) => (
-          <Reorder.Item key={it} value={it} className="option" style={{ cursor: 'grab', touchAction: 'none' }}>
-            <span className="letter">{i + 1}</span>
-            <span style={{ flex: 1 }}>{it}</span>
-            <button className="link" aria-label={`Subir ${it}`} onClick={() => move(i, -1)} style={{ textDecoration: 'none', fontSize: 18 }}>▲</button>
-            <button className="link" aria-label={`Bajar ${it}`} onClick={() => move(i, 1)} style={{ textDecoration: 'none', fontSize: 18 }}>▼</button>
-          </Reorder.Item>
+          <RankItem key={it} it={it} i={i} move={move} />
         ))}
       </Reorder.Group>
       <button className="btn" onClick={() => onConfirm(items)}>Confirmar</button>

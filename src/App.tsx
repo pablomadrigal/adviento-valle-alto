@@ -11,11 +11,13 @@ import { clearState } from './engine/persist';
 import WaitGuide from './ui/screens/WaitGuide';
 import { CartaWrite, CartaOpen, CartaError } from './ui/screens/Carta';
 import { decodeCarta } from './carta/codec';
+import ErrorBoundary from './ui/ErrorBoundary';
 
 function Game() {
   const { state, step, marks, dispatch } = useGame();
   const [introSeen, setIntroSeen] = useState<number[]>([]);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmSkip, setConfirmSkip] = useState(false);
 
   if (!state.started) return <Start onStart={(a, b) => dispatch({ type: 'start', a, b })} />;
 
@@ -25,7 +27,7 @@ function Game() {
   const glow = 1 + Math.min(state.points, 1600) / 3200;
 
   let body;
-  if (!step) body = <WaitGuide />;
+  if (!step) body = <WaitGuide onBack={() => dispatch({ type: 'reopenFinal' })} />;
   else if (state.handoffPending) body = <Handoff name={state.names[state.turn === 'b' ? 'b' : 'a']} onReady={() => dispatch({ type: 'confirmHandoff' })} />;
   else if (showIntro) body = <VelaIntro vela={vela!} onGo={() => setIntroSeen([...introSeen, vela!.n])} />;
   else body = <StepRenderer step={step} state={state} marks={marks} dispatch={dispatch} />;
@@ -54,7 +56,15 @@ function Game() {
           <button className="link" onClick={() => setConfirmReset(true)}>Empezar de nuevo</button>
         )}
         {step && !state.skippedToEnd && !(step.vela === 4 && STEPS.findIndex((s) => s.kind === 'purpose') <= state.stepIndex) && (
-          <button className="link" onClick={() => dispatch({ type: 'skipToEnd' })}>¿Se acabó el tiempo? Ir al final</button>
+          confirmSkip ? (
+            <span className="small muted">
+              ¿Saltar a su propósito y tarjeta?{' '}
+              <button className="link" onClick={() => { setConfirmSkip(false); dispatch({ type: 'skipToEnd' }); }}>Sí, ir al final</button>
+              <button className="link" onClick={() => setConfirmSkip(false)}>No</button>
+            </span>
+          ) : (
+            <button className="link" onClick={() => setConfirmSkip(true)}>¿Se acabó el tiempo? Ir al final</button>
+          )
         )}
       </div>
     </>
@@ -84,7 +94,9 @@ export default function App() {
   const hash = useHash();
   return (
     <main className="app">
-      <Route hash={hash} />
+      <ErrorBoundary>
+        <Route hash={hash} />
+      </ErrorBoundary>
     </main>
   );
 }

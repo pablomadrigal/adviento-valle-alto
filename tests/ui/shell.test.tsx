@@ -44,6 +44,7 @@ describe('shell', () => {
     saveState({ ...initialState(), started: true, names: { a: 'Ana', b: 'Beto' }, stepIndex: 1, turn: 'a' });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Ir al final/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, ir al final' }));
     expect(await screen.findByText('Su propósito para esta Navidad')).toBeInTheDocument();
   });
 

@@ -33,7 +33,7 @@ function LetterInvite() {
   );
 }
 
-export default function Final({ state, dispatch }: StepProps) {
+export default function Final({ step, state, dispatch }: StepProps) {
   const [img, setImg] = useState<{ url: string; blob: Blob } | null>(null);
   const [showLetter, setShowLetter] = useState(false);
   const l = cardLines(state);
@@ -105,7 +105,7 @@ export default function Final({ state, dispatch }: StepProps) {
 
       <button className="btn ghost" onClick={() => setShowLetter(true)}>Escribir mi carta de Nochebuena</button>
       {showLetter && <LetterInvite />}
-      <button className="btn" onClick={() => dispatch({ type: 'next' })}>Terminar</button>
+      <button className="btn" onClick={() => dispatch({ type: 'next', from: step.id })}>Terminar</button>
     </div>
   );
 }

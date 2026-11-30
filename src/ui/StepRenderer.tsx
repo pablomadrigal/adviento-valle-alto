@@ -10,7 +10,7 @@ function Placeholder({ step, state, dispatch }: StepProps) {
   return (
     <div className="card">
       <h2>{fill(step.prompt, state)}</h2>
-      <button className="btn" onClick={() => dispatch({ type: 'next' })}>Seguir</button>
+      <button className="btn" onClick={() => dispatch({ type: 'next', from: step.id })}>Seguir</button>
     </div>
   );
 }
