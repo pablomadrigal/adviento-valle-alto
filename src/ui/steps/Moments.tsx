@@ -105,17 +105,25 @@ export function Luz({ step, state, dispatch }: StepProps) {
   );
 }
 
-const HOLD_MS = 1500;
+const HOLD_MS = 800;
 
 function Finger({ id, name, active, done, onDown, onUp }: { id: string; name: string; active: boolean; done?: boolean; onDown: () => void; onUp: () => void }) {
   return (
     <motion.div
       data-testid={id}
-      onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); onDown(); }}
+      onPointerDown={(e) => {
+        onDown();
+        try {
+          (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+        } catch {
+          /* capture is a nicety; the hold still works without it */
+        }
+      }}
       onPointerUp={onUp}
       onPointerCancel={onUp}
       onContextMenu={(e) => e.preventDefault()}
-      animate={{ scale: active ? 1.12 : 1 }}
+      animate={{ scale: active ? 1.1 : 1 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
       style={{
         width: 104, height: 104, borderRadius: 52, display: 'grid', placeItems: 'center', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none',
         border: `3px ${active || done ? 'solid' : 'dashed'} ${active || done ? 'var(--gold-2)' : 'var(--purple)'}`,
@@ -128,63 +136,90 @@ function Finger({ id, name, active, done, onDown, onUp }: { id: string; name: st
   );
 }
 
+/** Big candle whose flame grows from the wick (bottom-centre) and flickers once lit. */
+function BigCandle({ color, lit, holding }: { color: string; lit: boolean; holding: boolean }) {
+  return (
+    <svg viewBox="0 0 120 170" width="120" aria-hidden style={{ overflow: 'visible' }}>
+      <defs>
+        <radialGradient id="flameGlow">
+          <stop offset="0%" stopColor="#fac775" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#f2a93b" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x="45" y="70" width="30" height="96" rx="5" fill={color} />
+      <rect x="58.5" y="62" width="3" height="9" rx="1.5" fill="#3a2a1a" />
+      <motion.g
+        style={{ originX: 0.5, originY: 1 }}
+        initial={false}
+        animate={lit ? { scale: [1.35, 1], opacity: 1 } : holding ? { scale: 0.55, opacity: 0.85 } : { scale: 0, opacity: 0 }}
+        transition={lit ? { duration: 0.45, ease: 'easeOut' } : { duration: holding ? HOLD_MS / 1000 : 0.2, ease: 'easeOut' }}
+      >
+        <motion.g
+          style={{ originX: 0.5, originY: 1 }}
+          animate={lit ? { scaleY: [1, 1.08, 0.96, 1.04, 1], scaleX: [1, 0.97, 1.02, 0.98, 1] } : {}}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ellipse cx="60" cy="40" rx="34" ry="34" fill="url(#flameGlow)" />
+          <path d="M60 10 C49 28 49 50 60 62 C71 50 71 28 60 10Z" fill="#fac775" />
+          <path d="M60 32 C55 42 55 54 60 60 C65 54 65 42 60 32Z" fill="#fff4d6" />
+        </motion.g>
+      </motion.g>
+    </svg>
+  );
+}
+
 export function Ignite({ step, state, dispatch }: StepProps) {
   const lit = state.litCandles.includes(step.vela);
   const [act, setAct] = useState({ a: false, b: false });
+  const actRef = useRef({ a: false, b: false });
   const [fails, setFails] = useState(0);
   const [turns, setTurns] = useState(false);
   const [aDone, setADone] = useState(false);
+  const aDoneRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const color = VELAS[step.vela - 1].color === 'pink' ? '#ed93b1' : '#7f77dd';
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const fire = () => dispatch({ type: 'ignite', vela: step.vela });
+  const setBoth = (next: { a: boolean; b: boolean }) => {
+    actRef.current = next;
+    setAct(next);
+  };
 
   const down = (w: 'a' | 'b') => {
     if (lit) return;
-    const next = { ...act, [w]: true };
-    setAct(next);
+    const next = { ...actRef.current, [w]: true };
+    setBoth(next);
     clearTimeout(timer.current);
     if (!turns && next.a && next.b) timer.current = setTimeout(fire, HOLD_MS);
-    if (turns && w === 'a' && !aDone) timer.current = setTimeout(() => setADone(true), HOLD_MS);
-    if (turns && w === 'b' && aDone) timer.current = setTimeout(fire, HOLD_MS);
+    if (turns && w === 'a' && !aDoneRef.current) timer.current = setTimeout(() => { aDoneRef.current = true; setADone(true); }, HOLD_MS);
+    if (turns && w === 'b' && aDoneRef.current) timer.current = setTimeout(fire, HOLD_MS);
   };
   const up = (w: 'a' | 'b') => {
-    if (lit || !act[w]) return;
-    setAct((s) => ({ ...s, [w]: false }));
+    if (lit || !actRef.current[w]) return;
+    const next = { ...actRef.current, [w]: false };
+    setBoth(next);
     clearTimeout(timer.current);
-    const other = w === 'a' ? 'b' : 'a';
-    if (!turns && !act[other]) setFails((f) => f + 1);
+    if (!turns && !next.a && !next.b) setFails((f) => f + 1);
   };
 
-  const holding = !turns && act.a && act.b;
+  const holding = !turns ? act.a && act.b : (act.a && !aDone) || (act.b && aDone);
 
   return (
     <div className="center">
       <h2>{fill(step.prompt, state)}</h2>
-      <div style={{ position: 'relative', height: 170 }}>
-        <svg viewBox="0 0 120 170" width="120" aria-hidden>
-          <rect x="45" y="70" width="30" height="96" rx="5" fill={color} />
-          <motion.g
-            style={{ originX: '60px', originY: '68px' }}
-            animate={lit ? { scale: [1, 1.15, 0.95, 1], opacity: 1 } : { scale: holding ? 0.6 : 0.3, opacity: holding ? 0.6 : 0.12 }}
-            transition={lit ? { duration: 1.6, repeat: Infinity } : { duration: HOLD_MS / 1000 }}
-          >
-            <circle cx="60" cy="44" r="30" fill="#f2a93b" opacity="0.2" />
-            <path d="M60 14 C48 32 49 58 60 66 C71 58 72 32 60 14Z" fill="#fac775" />
-            <path d="M60 36 C55 46 55 58 60 62 C65 58 65 46 60 36Z" fill="#fff4d6" />
-          </motion.g>
-        </svg>
+      <div style={{ position: 'relative', height: 175, display: 'grid', placeItems: 'center' }}>
+        <BigCandle color={color} lit={lit} holding={holding} />
         {lit &&
           Array.from({ length: 12 }).map((_, i) => (
             <motion.span
               key={i}
               aria-hidden
-              style={{ position: 'absolute', left: '50%', top: 50, width: 6, height: 6, borderRadius: 3, background: '#fac775' }}
-              initial={{ x: 0, y: 0, opacity: 1 }}
-              animate={{ x: Math.cos((i / 12) * Math.PI * 2) * 90, y: Math.sin((i / 12) * Math.PI * 2) * 70, opacity: 0 }}
-              transition={{ duration: 1.4, ease: 'easeOut' }}
+              style={{ position: 'absolute', left: 'calc(50% - 3px)', top: 40, width: 6, height: 6, borderRadius: 3, background: '#fac775' }}
+              initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+              animate={{ x: Math.cos((i / 12) * Math.PI * 2) * 85, y: Math.sin((i / 12) * Math.PI * 2) * 60, opacity: 0, scale: 0.4 }}
+              transition={{ duration: 1, ease: 'easeOut' }}
             />
           ))}
       </div>
@@ -197,16 +232,27 @@ export function Ignite({ step, state, dispatch }: StepProps) {
         </motion.div>
       ) : (
         <>
+          <div style={{ height: 8, borderRadius: 4, background: 'var(--card-2)', margin: '0 40px 10px', overflow: 'hidden' }}>
+            {holding && (
+              <motion.div
+                data-testid="ignite-progress"
+                style={{ height: '100%', background: 'var(--gold)', borderRadius: 4 }}
+                initial={{ width: '0%' }}
+                animate={{ width: '100%' }}
+                transition={{ duration: HOLD_MS / 1000, ease: 'linear' }}
+              />
+            )}
+          </div>
           <p style={{ fontWeight: 600, margin: '4px 0' }}>
-            {turns ? (aDone ? `Ahora ${state.names.b}: mantén tu dedo` : `${state.names.a}: mantén tu dedo`) : holding ? 'Encendiendo… ¡no suelten!' : 'Pongan un dedo cada uno y no lo suelten'}
+            {turns ? (aDone ? `Ahora ${state.names.b}: mantén tu dedo` : `${state.names.a}: mantén tu dedo`) : holding ? '¡Encendiendo… no suelten!' : 'Pongan un dedo cada uno al mismo tiempo'}
           </p>
-          <p className="small muted" style={{ marginTop: 0 }}>Al mismo tiempo, hasta que prenda</p>
+          <p className="small muted" style={{ marginTop: 0 }}>Manténganlo un momento hasta que prenda</p>
           <div style={{ display: 'flex', justifyContent: 'space-around', marginTop: 8 }}>
             <Finger id="finger-a" name={state.names.a} active={act.a} done={turns && aDone} onDown={() => down('a')} onUp={() => up('a')} />
             <Finger id="finger-b" name={state.names.b} active={act.b} onDown={() => down('b')} onUp={() => up('b')} />
           </div>
           {fails >= 2 && !turns && (
-            <button className="link" onClick={() => { setTurns(true); setAct({ a: false, b: false }); }}>¿No prende? Háganlo por turnos</button>
+            <button className="link" onClick={() => { setTurns(true); setBoth({ a: false, b: false }); }}>¿No prende? Háganlo por turnos</button>
           )}
         </>
       )}

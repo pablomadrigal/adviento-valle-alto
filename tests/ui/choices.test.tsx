@@ -51,19 +51,20 @@ describe('JointChoice', () => {
 });
 
 describe('SelfGuess', () => {
-  it('each answers and guesses; reveal marks hits and points update', async () => {
-    await renderAt('v3-mejor');
-    await click('Un viaje');
+  it('each answers what they admire and guesses; reveal marks hits and points update', async () => {
+    await renderAt('v3-admiro');
+    expect(await screen.findByText('Lo que más admiro de Beto es su…')).toBeInTheDocument();
+    await click('Paciencia');
     await click('Confirmar');
-    expect(await screen.findByText('¿Cuál fue el mejor momento del año para Beto?')).toBeInTheDocument();
-    await click('Un logro');
+    expect(await screen.findByText('¿Qué crees que Beto admira más de ti?')).toBeInTheDocument();
+    await click('Fe');
     await click('Confirmar');
     await click(/Soy Beto/);
     await screen.findByText(/Turno de Beto/);
-    await click('Un logro');
+    await click('Fe');
     await click('Confirmar');
-    await screen.findByText('¿Cuál fue el mejor momento del año para Ana?');
-    await click('Un día normal juntos');
+    await screen.findByText('¿Qué crees que Ana admira más de ti?');
+    await click('Humor');
     await click('Confirmar');
     expect(await screen.findByText('Ana le atinó')).toBeInTheDocument();
     expect(screen.getByText('Beto no le atinó')).toBeInTheDocument();

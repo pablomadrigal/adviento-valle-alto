@@ -19,7 +19,7 @@
 - Visual: violet night background, amber/gold accents, green wreath, candles 1/2/4 purple, 3 pink, center white; serif titles, sans body.
 - Letter unlock: **24 de diciembre, 19:00, hora local del dispositivo**.
 - Luz de esperanza: required, max **120** characters.
-- Ignite: both fingers held **1500 ms**; release resets.
+- Ignite: both fingers held **800 ms** (changed from 1500 at Pablo's request); release resets.
 - Timers: abrazo **20 s**, mirada **30 s**, "cuéntale" **60 s** per person; every timer skippable.
 - Points shown only in Vela 3 (100 per correct guess) and on the final card; no ranking between couples.
 - Every step in content has `essential: boolean`; "¿Se acabó el tiempo? Ir al final" is always reachable and jumps to the minimal Vela 4 (purpose → card → letter invite).

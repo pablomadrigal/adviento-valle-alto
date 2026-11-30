@@ -49,15 +49,35 @@ describe('Luz', () => {
 describe('Ignite', () => {
   const circles = async () => [await screen.findByTestId('finger-a'), screen.getByTestId('finger-b')];
 
-  it('lights when both fingers stay 1500 ms', async () => {
+  it('lights quickly (800 ms) when both fingers stay', async () => {
     await renderAt('v1-ignite');
     const [a, b] = await circles();
     vi.useFakeTimers();
     fireEvent.pointerDown(a);
     fireEvent.pointerDown(b);
-    act(() => vi.advanceTimersByTime(1600));
+    act(() => vi.advanceTimersByTime(850));
     expect(loadState()?.litCandles).toEqual([1]);
     expect(screen.getByText('¡Vela de la esperanza encendida!')).toBeInTheDocument();
+  });
+
+  it('two fingers landing in the same instant both count', async () => {
+    await renderAt('v1-ignite');
+    const [a, b] = await circles();
+    vi.useFakeTimers();
+    act(() => {
+      a.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      b.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    });
+    act(() => vi.advanceTimersByTime(850));
+    expect(loadState()?.litCandles).toEqual([1]);
+  });
+
+  it('shows a progress bar while both hold', async () => {
+    await renderAt('v1-ignite');
+    const [a, b] = await circles();
+    fireEvent.pointerDown(a);
+    fireEvent.pointerDown(b);
+    expect(screen.getByTestId('ignite-progress')).toBeInTheDocument();
   });
 
   it('does not light if one finger lifts early, and offers the fallback after 2 tries', async () => {
@@ -67,7 +87,7 @@ describe('Ignite', () => {
     for (let i = 0; i < 2; i++) {
       fireEvent.pointerDown(a);
       fireEvent.pointerDown(b);
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => vi.advanceTimersByTime(500));
       fireEvent.pointerUp(b);
       fireEvent.pointerUp(a);
     }
@@ -75,10 +95,10 @@ describe('Ignite', () => {
     expect(loadState()?.litCandles ?? []).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: /Háganlo por turnos/ }));
     fireEvent.pointerDown(screen.getByTestId('finger-a'));
-    act(() => vi.advanceTimersByTime(1600));
+    act(() => vi.advanceTimersByTime(850));
     fireEvent.pointerUp(screen.getByTestId('finger-a'));
     fireEvent.pointerDown(screen.getByTestId('finger-b'));
-    act(() => vi.advanceTimersByTime(1600));
+    act(() => vi.advanceTimersByTime(850));
     expect(loadState()?.litCandles).toEqual([1]);
   });
 });

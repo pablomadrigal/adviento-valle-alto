@@ -77,6 +77,12 @@ describe('content', () => {
     expect(ALL_STEPS.length).toBeGreaterThan(STEPS.length);
   });
 
+  it('alegría asks what they admire in each other', () => {
+    const v3 = STEPS.filter((s) => s.vela === 3).map((s) => s.id);
+    expect(v3).toContain('v3-admiro');
+    expect(v3).toContain('v3-risa');
+  });
+
   it('exposes the playtest list of optional steps', () => {
     expect(PASOS_PRUEBA.length).toBe(STEPS.filter((s) => !s.essential).length);
   });

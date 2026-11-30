@@ -149,7 +149,7 @@ export const ALL_STEPS: Step[] = [
 
   // ───────── Vela 3 · Alegría: lo bueno ─────────
   {
-    id: 'v3-mejor', vela: 3, kind: 'selfGuess', essential: true, scored: true,
+    id: 'v3-mejor', off: true, vela: 3, kind: 'selfGuess', essential: false, scored: true,
     prompt: 'Mi mejor momento del año fue…',
     guessPrompt: '¿Cuál fue el mejor momento del año para {other}?',
     options: ['Un viaje', 'Una fiesta familiar', 'Un logro', 'Un día normal juntos'],
@@ -167,7 +167,7 @@ export const ALL_STEPS: Step[] = [
     talk: { text: '¡Cuéntale cuál fue!', seconds: 30 },
   },
   {
-    id: 'v3-admiro', off: true, vela: 3, kind: 'selfGuess', essential: false, scored: true,
+    id: 'v3-admiro', vela: 3, kind: 'selfGuess', essential: true, scored: true,
     prompt: 'Lo que más admiro de {other} es su…',
     guessPrompt: '¿Qué crees que {other} admira más de ti?',
     options: ['Paciencia', 'Fe', 'Ternura', 'Trabajo', 'Humor', 'Fortaleza'],

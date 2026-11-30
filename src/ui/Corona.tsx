@@ -10,7 +10,7 @@ const CANDLES = [
 function Flame({ cx, top, big = 1 }: { cx: number; top: number; big?: number }) {
   return (
     <motion.g
-      style={{ originX: `${cx}px`, originY: `${top}px` }}
+      style={{ originX: 0.5, originY: 1 }}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: [big, big * 1.12, big * 0.96, big], opacity: 1 }}
       transition={{ scale: { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.4 } }}
