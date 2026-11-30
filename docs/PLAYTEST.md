@@ -19,7 +19,7 @@
    - `v2-silencio`: el momento de silencio de la paz
    - `v4-necesidad`: ordenar lo que necesitan
 
-   Los tiempos de plática (`talk.seconds`) también se pueden bajar de 60 a 45.
+   Los tiempos de plática (`talk.seconds`, hoy 30 segundos por persona) también se pueden bajar a 20.
 4. Corran `npm test` después de cualquier cambio. Las pruebas avisan si algo quedó roto, por ejemplo una vela sin luz o sin encendido.
 
 ## Publicar
