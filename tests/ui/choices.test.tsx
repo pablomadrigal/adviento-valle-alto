@@ -103,13 +103,19 @@ describe('RankOrder', () => {
 });
 
 describe('TalkTimer', () => {
-  it('counts down, shows ¡Tiempo! at 0 without advancing, and Seguir calls onDone', async () => {
+  it('has one 30-second timer per person, either can start, and Seguir is always there', () => {
     vi.useFakeTimers();
     const done = vi.fn();
-    render(<TalkTimer text="Cuéntale" seconds={3} onDone={done} />);
-    expect(screen.getByText('0:03')).toBeInTheDocument();
-    for (let i = 0; i < 3; i++) act(() => vi.advanceTimersByTime(1000));
-    expect(screen.getByText('¡Tiempo!')).toBeInTheDocument();
+    render(<TalkTimer text="Cuéntale" seconds={30} names={{ a: 'Ana', b: 'Beto' }} onDone={done} />);
+    expect(screen.getByText('30 segundos cada uno. Escojan quién empieza.')).toBeInTheDocument();
+    expect(screen.getAllByText('0:30')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar Beto' }));
+    for (let i = 0; i < 30; i++) act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText('¡Listo, Beto!')).toBeInTheDocument();
+    expect(screen.getByText('0:30')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar Ana' }));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText('0:29')).toBeInTheDocument();
     expect(done).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Seguir' }));
     expect(done).toHaveBeenCalledOnce();

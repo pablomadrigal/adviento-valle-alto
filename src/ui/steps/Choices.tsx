@@ -52,7 +52,7 @@ export function JointChoice({ step, state, dispatch }: StepProps) {
     <div>
       <h2>{fill(step.prompt, state)}</h2>
       <RevealCard name="Juntos eligieron">{joint}</RevealCard>
-      {step.talk ? <TalkTimer text={step.talk.text} seconds={step.talk.seconds} onDone={next} /> : <button className="btn" onClick={next}>Seguir</button>}
+      {step.talk ? <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} onDone={next} /> : <button className="btn" onClick={next}>Seguir</button>}
     </div>
   );
 }

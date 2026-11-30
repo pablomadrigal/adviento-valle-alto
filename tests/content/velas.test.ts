@@ -53,6 +53,10 @@ describe('content', () => {
     expect(UNIVERSAL_PURPOSES.length).toBeGreaterThanOrEqual(3);
   });
 
+  it('every talk gives each person 30 seconds', () => {
+    for (const s of STEPS.filter((x) => x.talk)) expect(s.talk!.seconds).toBe(30);
+  });
+
   it('vela 3 guessing steps are scored', () => {
     expect(STEPS.filter((s) => s.vela === 3 && s.kind === 'selfGuess').every((s) => s.scored)).toBe(true);
   });

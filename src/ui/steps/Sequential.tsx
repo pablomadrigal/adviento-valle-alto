@@ -30,7 +30,7 @@ export default function Sequential({ props, input, reveal }: { props: StepProps;
     <div>
       {reveal()}
       {step.talk ? (
-        <TalkTimer text={step.talk.text} seconds={step.talk.seconds} onDone={next} extra={extra} />
+        <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} onDone={next} extra={extra} />
       ) : (
         <button className="btn" onClick={next}>Seguir</button>
       )}
