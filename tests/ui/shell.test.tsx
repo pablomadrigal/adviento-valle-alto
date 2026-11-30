@@ -59,7 +59,7 @@ describe('shell', () => {
   it('resumes a persisted game on the same step', () => {
     saveState({ ...initialState(), started: true, names: { a: 'Ana', b: 'Beto' }, stepIndex: 1, turn: 'a' });
     render(<App />);
-    expect(screen.getByText('Donde más te necesité este año fue…')).toBeInTheDocument();
+    expect(screen.getByText('¿Dónde estuvo Dios en nuestro año?')).toBeInTheDocument();
   });
 
   it('restart asks inline for confirmation, then clears the game', async () => {

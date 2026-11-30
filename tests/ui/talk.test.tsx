@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { personalTalk } from '../../src/ui/talk';
-import { STEPS } from '../../src/content/velas';
+import { ALL_STEPS as STEPS } from '../../src/content/velas';
 import TalkTimer from '../../src/ui/steps/TalkTimer';
 import { renderAt, click } from './helpers';
 
@@ -56,8 +56,8 @@ describe('personalized talk in the game', () => {
     await click(/^Soy /);
     await click('El cansancio');
     await click('Confirmar');
-    expect(await screen.findByText('Ana, ¿por qué crees que a Beto le robó más la paz «el cansancio» y a ti «el dinero»?')).toBeInTheDocument();
-    expect(screen.getByText('Beto, ¿por qué crees que a Ana le robó más la paz «el dinero» y a ti «el cansancio»?')).toBeInTheDocument();
+    expect(await screen.findByText('Beto, ¿por qué crees que a Ana le robó más la paz «el cansancio» y a ti «el dinero»?')).toBeInTheDocument();
+    expect(screen.getByText('Ana, ¿por qué crees que a Beto le robó más la paz «el dinero» y a ti «el cansancio»?')).toBeInTheDocument();
     expect(screen.getByText('Pregunta para Ana')).toBeInTheDocument();
   });
 

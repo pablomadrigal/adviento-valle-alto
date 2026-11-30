@@ -6,36 +6,36 @@ import TalkTimer from '../../src/ui/steps/TalkTimer';
 afterEach(() => vi.useRealTimers());
 
 describe('SecretChoice', () => {
-  // v1-esperanza: Beto starts (secret steps alternate), then Ana
+  // v2-ladron: Beto starts (secret steps alternate), then Ana
   it('hides a pick during the other turn, then reveals both with the talk prompt', async () => {
-    await renderAt('v1-esperanza');
-    await click('Cómo me cuidaste');
+    await renderAt('v2-ladron');
+    await click('El dinero');
     await click('Confirmar');
     await click(/Soy Ana/);
     await screen.findByText(/Turno de Ana/);
-    expect(screen.queryByRole('button', { name: 'Cómo me cuidaste', pressed: true })).not.toBeInTheDocument();
-    await click('Cómo perdonaste');
+    expect(screen.queryByRole('button', { name: 'El dinero', pressed: true })).not.toBeInTheDocument();
+    await click('Las prisas');
     await click('Confirmar');
-    expect(await screen.findByText('Cómo me cuidaste')).toBeInTheDocument();
-    expect(screen.getByText('Cómo perdonaste')).toBeInTheDocument();
-    expect(screen.getAllByText(/Dile cuándo lo viste\./)).toHaveLength(2);
+    expect(await screen.findByText('El dinero')).toBeInTheDocument();
+    expect(screen.getByText('Las prisas')).toBeInTheDocument();
+    expect(screen.getAllByText(/le robó más la paz/)).toHaveLength(2);
     await click('Seguir');
-    expect(await screen.findByText('Volteen la carta')).toBeInTheDocument();
+    expect(await screen.findByText('El reto del perdón')).toBeInTheDocument();
   });
 
   it('celebrates when both picked the same', async () => {
-    await renderAt('v1-esperanza');
-    await click('Cómo me cuidaste');
+    await renderAt('v2-ladron');
+    await click('El dinero');
     await click('Confirmar');
     await click(/Soy Ana/);
     await screen.findByText(/Turno de Ana/);
-    await click('Cómo me cuidaste');
+    await click('El dinero');
     await click('Confirmar');
     expect(await screen.findByText('¡Coincidieron!')).toBeInTheDocument();
   });
 
   it('Confirmar without a pick shows an error', async () => {
-    await renderAt('v1-esperanza');
+    await renderAt('v2-ladron');
     await click('Confirmar');
     expect(await screen.findByText('Elige una opción primero')).toBeInTheDocument();
   });
@@ -85,21 +85,6 @@ describe('SecretSlider', () => {
     fireEvent.change(screen.getByRole('slider'), { target: { value: '20' } });
     await click('Confirmar');
     expect(await screen.findByText(/Sus puntos quedaron lejos/)).toBeInTheDocument();
-  });
-});
-
-describe('RankOrder', () => {
-  it('reorders with buttons and reveals each top 3', async () => {
-    await renderAt('v4-necesidad');
-    await click('Subir Fe');
-    await click('Subir Fe');
-    await click('Confirmar');
-    await click(/Soy Beto/);
-    await screen.findByText(/Turno de Beto/);
-    await click('Confirmar');
-    const tops = await screen.findAllByTestId('top3');
-    expect(tops[0]).toHaveTextContent(/1\.\s*Fe/);
-    expect(tops[1]).toHaveTextContent(/1\.\s*Tiempo juntos/);
   });
 });
 

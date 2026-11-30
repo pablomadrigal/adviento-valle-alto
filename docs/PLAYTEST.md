@@ -13,13 +13,10 @@
 | 4 · Amor (hasta la tarjeta) | |
 | **Total** | |
 
-3. Si el total pasa de **25 minutos**, quiten pasos opcionales en `src/content/velas.ts`. Se pueden borrar o comentar los pasos que tienen `essential: false`; la lista completa está en `PASOS_PRUEBA`. Este orden de recorte cuesta poco:
-   - `v3-plan` y `v3-risa`: preguntas de adivinar de la alegría
-   - `v1-esperanza`
-   - `v2-silencio`: el momento de silencio de la paz
-   - `v4-necesidad`: ordenar lo que necesitan
-
-   Los tiempos de plática (`talk.seconds`, hoy 30 segundos por persona) también se pueden bajar a 20.
+3. El juego ya viene recortado para caber en unos **22–25 minutos**, con 4 pasos por vela. Los pasos que quedaron fuera siguen en `src/content/velas.ts` marcados con `off: true`.
+   - **Si sobra tiempo,** quiten `off: true` de alguno. Los mejores candidatos son `v2-dentro` (en el foco: lo que me quitó la paz por dentro) y `v1-esperanza`.
+   - **Si todavía falta tiempo,** pongan `off: true` primero a `v4-oracion` y después a `v1-dios`.
+   - Los tiempos de plática (`talk.seconds`) son de 30 segundos por persona y de 60 cuando contestan juntos.
 4. Corran `npm test` después de cualquier cambio. Las pruebas avisan si algo quedó roto, por ejemplo una vela sin luz o sin encendido.
 
 ## Publicar

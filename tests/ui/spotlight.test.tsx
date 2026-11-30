@@ -4,13 +4,13 @@ import { renderAt, click } from './helpers';
 
 describe('Spotlight', () => {
   it('Ana answers about herself, Beto guesses, and only Ana gets the talk timer', async () => {
-    await renderAt('v1-peso');
+    await renderAt('v3-risa');
     expect(await screen.findByText(/En el foco: Ana/)).toBeInTheDocument();
-    await click('En la salud');
+    await click('Una ocurrencia tuya');
     await click('Confirmar');
     await click(/Soy Beto/);
-    expect(await screen.findByText('¿Dónde crees que más te necesitó Ana este año?')).toBeInTheDocument();
-    await click('En la salud');
+    expect(await screen.findByText('¿Qué crees que hizo reír más a Ana este año?')).toBeInTheDocument();
+    await click('Una ocurrencia tuya');
     await click('Confirmar');
     expect(await screen.findByText('¡Beto le atinó!')).toBeInTheDocument();
     expect(screen.getByText('30 segundos para Ana. Beto, solo escucha.')).toBeInTheDocument();
@@ -19,14 +19,14 @@ describe('Spotlight', () => {
   });
 
   it('shows the miss and what the guesser said', async () => {
-    await renderAt('v1-peso');
-    await click('En la salud');
+    await renderAt('v3-risa');
+    await click('Una ocurrencia tuya');
     await click('Confirmar');
     await click(/Soy Beto/);
-    await click('Con la familia');
+    await click('Un video o un meme');
     await click('Confirmar');
     expect(await screen.findByText('Beto no le atinó')).toBeInTheDocument();
-    expect(screen.getByText('Beto dijo: Con la familia')).toBeInTheDocument();
+    expect(screen.getByText('Beto dijo: Un video o un meme')).toBeInTheDocument();
   });
 });
 

@@ -3,6 +3,8 @@
  * basta con editar este archivo.
  *
  * - `essential: false` marca los pasos que se pueden quitar si falta tiempo.
+ * - `off: true` apaga un paso para que el juego quepa en 25 minutos. Para prenderlo
+ *   de nuevo, borra `off: true` (y apaga otro para no pasarte del tiempo).
  * - En los textos, {other} es el nombre del cónyuge y {me} el de quien tiene el celular.
  */
 import type { Step, Variant, VelaN } from '../engine/types';
@@ -47,7 +49,7 @@ const has = (xs: string[] | undefined, v: string) => !!xs?.includes(v);
 const perdon = (frase: string): string =>
   `Mirándose a los ojos, cada uno le dice al otro: "${frase}" y luego "Gracias por…".`;
 
-export const STEPS: Step[] = [
+export const ALL_STEPS: Step[] = [
   // ───────── Vela 1 · Esperanza: mirar atrás ─────────
   {
     id: 'v1-clima', vela: 1, kind: 'secretSlider', essential: true,
@@ -61,7 +63,7 @@ export const STEPS: Step[] = [
     },
   },
   {
-    id: 'v1-peso', vela: 1, kind: 'spotlight', essential: false,
+    id: 'v1-peso', off: true, vela: 1, kind: 'spotlight', essential: false,
     prompt: 'Donde más te necesité este año fue…',
     guessPrompt: '¿Dónde crees que más te necesitó {other} este año?',
     options: Object.values(PESO),
@@ -75,7 +77,7 @@ export const STEPS: Step[] = [
     talk: { text: 'Pongan nombre a ese momento o a esa persona.', seconds: 60 },
   },
   {
-    id: 'v1-esperanza', vela: 1, kind: 'secretChoice', essential: false,
+    id: 'v1-esperanza', off: true, vela: 1, kind: 'secretChoice', essential: false,
     prompt: 'Lo que me dio esperanza en nosotros este año fue…',
     options: ['Cómo me cuidaste', 'Cómo perdonaste', 'Cómo trabajaste por nosotros', 'Cómo rezaste', 'Cómo te reíste conmigo'],
     talk: { text: 'Dile cuándo lo viste.', seconds: 30 },
@@ -85,7 +87,7 @@ export const STEPS: Step[] = [
     },
   },
   {
-    id: 'v1-reto', vela: 1, kind: 'flipChallenge', essential: false,
+    id: 'v1-reto', off: true, vela: 1, kind: 'flipChallenge', essential: false,
     prompt: 'Volteen la carta',
     variants: [
       { when: (m) => m.clima === 'dificil', text: 'Con la mano en el hombro del otro, cada uno dice: "Gracias por quedarte, aun cuando…".', seconds: 60 },
@@ -107,14 +109,14 @@ export const STEPS: Step[] = [
     },
   },
   {
-    id: 'v2-dentro', vela: 2, kind: 'spotlight', essential: false,
+    id: 'v2-dentro', off: true, vela: 2, kind: 'spotlight', essential: false,
     prompt: 'Lo que más me quitó la paz por dentro este año fue…',
     guessPrompt: '¿Qué crees que le quitó más la paz por dentro a {other}?',
     options: ['El miedo al futuro', 'La culpa', 'Sentirme solo', 'El enojo', 'La preocupación por alguien', 'No sentirme suficiente'],
     talk: { text: 'Cuéntale por qué. Al final, que el otro te diga algo que te dé esperanza.', seconds: 30 },
   },
   {
-    id: 'v2-discusion', vela: 2, kind: 'selfGuess', essential: false,
+    id: 'v2-discusion', off: true, vela: 2, kind: 'selfGuess', essential: false,
     prompt: 'Cuando discutimos, yo suelo…',
     guessPrompt: 'Y cuando discuten, ¿qué suele hacer {other}?',
     options: ['Cerrarme', 'Levantar la voz', 'Irme', 'Ceder para no pelear', 'Insistir hasta ganar'],
@@ -128,18 +130,18 @@ export const STEPS: Step[] = [
     id: 'v2-perdon', vela: 2, kind: 'flipChallenge', essential: true,
     prompt: 'El reto del perdón',
     variants: [
-      { when: (m) => has(m.ladron, LADRON.prisas), text: perdon('Perdóname por las veces que no tuve tiempo para ti'), seconds: 90 },
-      { when: (m) => has(m.ladron, LADRON.pantallas), text: perdon('Perdóname por las veces que el celular me ganó tu atención'), seconds: 90 },
-      { when: (m) => has(m.ladron, LADRON.pleitos), text: perdon('Perdóname por las veces que volví al mismo pleito'), seconds: 90 },
-      { when: (m) => has(m.ladron, LADRON.dinero), text: perdon('Perdóname por las veces que la preocupación por el dinero pesó más que tú'), seconds: 90 },
-      { when: (m) => has(m.ladron, LADRON.familia), text: perdon('Perdóname por las veces que no te puse en primer lugar'), seconds: 90 },
-      { when: (m) => has(m.ladron, LADRON.cansancio), text: perdon('Perdóname por las veces que te tocó lo peor de mi cansancio'), seconds: 90 },
-      { when: (m) => has(m.ladron, LADRON.silencios), text: perdon('Perdóname por los silencios en que te dejé solo'), seconds: 90 },
-      { text: perdon('Perdóname por…'), seconds: 90 },
+      { when: (m) => has(m.ladron, LADRON.prisas), text: perdon('Perdóname por las veces que no tuve tiempo para ti'), seconds: 60 },
+      { when: (m) => has(m.ladron, LADRON.pantallas), text: perdon('Perdóname por las veces que el celular me ganó tu atención'), seconds: 60 },
+      { when: (m) => has(m.ladron, LADRON.pleitos), text: perdon('Perdóname por las veces que volví al mismo pleito'), seconds: 60 },
+      { when: (m) => has(m.ladron, LADRON.dinero), text: perdon('Perdóname por las veces que la preocupación por el dinero pesó más que tú'), seconds: 60 },
+      { when: (m) => has(m.ladron, LADRON.familia), text: perdon('Perdóname por las veces que no te puse en primer lugar'), seconds: 60 },
+      { when: (m) => has(m.ladron, LADRON.cansancio), text: perdon('Perdóname por las veces que te tocó lo peor de mi cansancio'), seconds: 60 },
+      { when: (m) => has(m.ladron, LADRON.silencios), text: perdon('Perdóname por los silencios en que te dejé solo'), seconds: 60 },
+      { text: perdon('Perdóname por…'), seconds: 60 },
     ],
   },
   {
-    id: 'v2-silencio', vela: 2, kind: 'silence', essential: false,
+    id: 'v2-silencio', off: true, vela: 2, kind: 'silence', essential: false,
     prompt: 'Tómense de la mano. En silencio, pídanle a Dios su paz para su matrimonio.',
   },
   { id: 'v2-luz', vela: 2, kind: 'luz', essential: true, prompt: 'Su luz de esperanza', luzPrompt: 'Para tener más paz el próximo año, vamos a…' },
@@ -165,7 +167,7 @@ export const STEPS: Step[] = [
     talk: { text: '¡Cuéntale cuál fue!', seconds: 30 },
   },
   {
-    id: 'v3-admiro', vela: 3, kind: 'selfGuess', essential: false, scored: true,
+    id: 'v3-admiro', off: true, vela: 3, kind: 'selfGuess', essential: false, scored: true,
     prompt: 'Lo que más admiro de {other} es su…',
     guessPrompt: '¿Qué crees que {other} admira más de ti?',
     options: ['Paciencia', 'Fe', 'Ternura', 'Trabajo', 'Humor', 'Fortaleza'],
@@ -176,7 +178,7 @@ export const STEPS: Step[] = [
     },
   },
   {
-    id: 'v3-reto', vela: 3, kind: 'flipChallenge', essential: false,
+    id: 'v3-reto', off: true, vela: 3, kind: 'flipChallenge', essential: false,
     prompt: 'Volteen la carta',
     variants: [
       { when: (m) => m.clima === 'dificil', text: 'Recuerden juntos la vez que más se rieron este año. ¡Cuéntenla!', seconds: 60 },
@@ -188,7 +190,7 @@ export const STEPS: Step[] = [
 
   // ───────── Vela 4 · Amor: mirar adelante ─────────
   {
-    id: 'v4-necesidad', vela: 4, kind: 'rankOrder', essential: false,
+    id: 'v4-necesidad', off: true, vela: 4, kind: 'rankOrder', essential: false,
     prompt: 'Lo que más necesitamos el próximo año',
     hint: 'Ordénalo: lo más importante arriba',
     options: ['Tiempo juntos', 'Paz', 'Fe', 'Salud', 'Estabilidad', 'Familia'],
@@ -218,6 +220,9 @@ export const STEPS: Step[] = [
   { id: 'v4-ignite', vela: 4, kind: 'ignite', essential: true, prompt: 'Enciendan juntos la vela del amor' },
   { id: 'v4-final', vela: 4, kind: 'cartaInvite', essential: true, prompt: 'Su corona está encendida' },
 ];
+
+/** Los pasos que de verdad se juegan (sin los apagados). */
+export const STEPS: Step[] = ALL_STEPS.filter((s) => !s.off);
 
 export const PURPOSE_POOL: Variant[] = [
   { when: (m) => m.fe === 'lejos', text: 'Confesarnos juntos antes de Navidad' },

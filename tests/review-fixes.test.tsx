@@ -55,7 +55,7 @@ describe('review #3: bad saved state never crashes', () => {
   });
 
   it('renders the game from a partial saved state', () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ stepIndex: 2, started: true, names: { a: 'Ana', b: 'Beto' } }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ stepIndex: 1, started: true, names: { a: 'Ana', b: 'Beto' } }));
     render(<App />);
     expect(screen.getByText('¿Dónde estuvo Dios en nuestro año?')).toBeInTheDocument();
   });
@@ -112,7 +112,7 @@ describe('review #6: finger circles resist iOS selection and callouts', () => {
 
 describe('review #7: skip to end asks first', () => {
   it('needs a confirmation', async () => {
-    await renderAt('v1-peso');
+    await renderAt('v1-dios');
     await click(/Ir al final/);
     expect(screen.queryByText('Su propósito para esta Navidad')).not.toBeInTheDocument();
     await click('Sí, ir al final');
@@ -120,12 +120,3 @@ describe('review #7: skip to end asks first', () => {
   });
 });
 
-describe('review #8: ranking list lets the page scroll', () => {
-  it('only the drag handles block touch scrolling', async () => {
-    await renderAt('v4-necesidad');
-    const handles = await screen.findAllByLabelText(/^Arrastrar /);
-    expect(handles).toHaveLength(6);
-    const item = handles[0].closest('li')!;
-    expect(item.style.touchAction).not.toBe('none');
-  });
-});

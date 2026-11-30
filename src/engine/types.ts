@@ -36,6 +36,8 @@ export interface Step {
   vela: VelaN;
   kind: StepKind;
   essential: boolean;
+  /** Switched off to fit the time budget; kept in the file to switch back on. */
+  off?: boolean;
   prompt: string;
   /** Short helper line under the prompt (e.g. "Lo contestan juntos"). */
   hint?: string;

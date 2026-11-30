@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { VELAS, STEPS, PURPOSE_POOL, UNIVERSAL_PURPOSES, PASOS_PRUEBA } from '../../src/content/velas';
+import { VELAS, STEPS, ALL_STEPS, PURPOSE_POOL, UNIVERSAL_PURPOSES, PASOS_PRUEBA } from '../../src/content/velas';
 import { pickVariant, pickPurposes } from '../../src/engine/rules';
 import { reduce, initialState, currentStep, ownerFor } from '../../src/engine/flow';
 import type { Marks } from '../../src/engine/types';
@@ -37,8 +37,8 @@ describe('content', () => {
     expect(STEPS.slice(s.stepIndex).every((x) => x.essential)).toBe(true);
   });
 
-  it('has the step ids deriveMarks reads', () => {
-    const ids = STEPS.map((s) => s.id);
+  it('has the step ids deriveMarks reads (some may be switched off)', () => {
+    const ids = ALL_STEPS.map((s) => s.id);
     for (const id of ['v1-clima', 'v1-peso', 'v1-dios', 'v2-ladron', 'v4-necesidad']) expect(ids).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -57,15 +57,24 @@ describe('content', () => {
     for (const s of STEPS.filter((x) => x.talk)) expect(s.talk!.seconds, s.id).toBe(s.kind === 'jointChoice' ? 60 : 30);
   });
 
-  it('has one spotlight per vela, with owners alternating', () => {
+  it('spotlights alternate owners', () => {
     const idx = STEPS.map((s, i) => (s.kind === 'spotlight' ? i : -1)).filter((i) => i >= 0);
-    expect(idx.map((i) => STEPS[i].vela)).toEqual([1, 2, 3, 4]);
-    expect(idx.map((i) => ownerFor(i, STEPS))).toEqual(['a', 'b', 'a', 'b']);
+    expect(idx.map((i) => STEPS[i].vela)).toEqual([3, 4]);
+    expect(idx.map((i) => ownerFor(i, STEPS))).toEqual(['a', 'b']);
     for (const i of idx) expect(STEPS[i].guessPrompt).toContain('{other}');
   });
 
   it('vela 3 guessing steps are scored', () => {
     expect(STEPS.filter((s) => s.vela === 3 && (s.kind === 'selfGuess' || s.kind === 'spotlight')).every((s) => s.scored)).toBe(true);
+  });
+
+  it('fits the 25-minute budget: at most 4 activities per vela besides luz and ignite', () => {
+    for (const n of [1, 2, 3, 4] as const) {
+      const acts = STEPS.filter((s) => s.vela === n && !['luz', 'ignite', 'cartaInvite'].includes(s.kind));
+      expect(acts.length, `vela ${n}`).toBeLessThanOrEqual(n === 4 ? 3 : 2);
+    }
+    expect(STEPS.find((s) => s.id === 'v2-perdon')!.variants!.every((v) => (v.seconds ?? 0) <= 60)).toBe(true);
+    expect(ALL_STEPS.length).toBeGreaterThan(STEPS.length);
   });
 
   it('exposes the playtest list of optional steps', () => {

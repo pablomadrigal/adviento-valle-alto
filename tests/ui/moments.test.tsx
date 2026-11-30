@@ -6,10 +6,10 @@ import { loadState } from '../../src/engine/persist';
 afterEach(() => vi.useRealTimers());
 
 describe('FlipChallenge', () => {
-  it('shows the difficult-year variant after flipping, with a skippable timer', async () => {
-    await renderAt('v1-reto', { answers: { 'v1-clima': { a: 10, b: 10 } } });
+  it('shows the variant for what robbed their peace, with a skippable timer', async () => {
+    await renderAt('v2-perdon', { answers: { 'v2-ladron': { a: 'Las pantallas', b: 'Las pantallas' } } });
     await click('Voltear la carta');
-    expect(await screen.findByText(/Gracias por quedarte, aun cuando/)).toBeInTheDocument();
+    expect(await screen.findByText(/el celular me ganó tu atención/)).toBeInTheDocument();
     await click('Empezar cronómetro (60 s)');
     expect(screen.getByText('1:00')).toBeInTheDocument();
     await click('Seguir');
@@ -17,18 +17,18 @@ describe('FlipChallenge', () => {
   });
 
   it('shows the default variant otherwise', async () => {
-    await renderAt('v1-reto');
+    await renderAt('v2-perdon');
     await click('Voltear la carta');
-    expect(await screen.findByText(/Lo que más admiré de ti/)).toBeInTheDocument();
+    expect(await screen.findByText(/"Perdóname por…"/)).toBeInTheDocument();
   });
 });
 
 describe('Silence', () => {
   it('shows the vela verse and Amén advances', async () => {
-    await renderAt('v2-silencio');
-    expect(await screen.findByText(/La paz les dejo/)).toBeInTheDocument();
+    await renderAt('v4-oracion');
+    expect(await screen.findByText(/Hoy les ha nacido un Salvador/)).toBeInTheDocument();
     await click('Amén');
-    expect(await screen.findByText('Su luz de esperanza')).toBeInTheDocument();
+    expect(await screen.findByText('Su propósito para esta Navidad')).toBeInTheDocument();
   });
 });
 
