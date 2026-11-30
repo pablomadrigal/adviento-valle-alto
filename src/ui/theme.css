@@ -78,3 +78,4 @@ input[type='text']:focus, textarea:focus { border-color: var(--gold); }
 
 .big-count { font-family: var(--serif); font-size: 96px; line-height: 1; color: var(--gold-2); }
 .timer { font-family: var(--serif); font-size: 56px; color: var(--gold-2); line-height: 1; }
+label { display: block; }
