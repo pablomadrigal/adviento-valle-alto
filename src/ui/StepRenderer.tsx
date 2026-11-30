@@ -3,6 +3,7 @@ import type { StepKind } from '../engine/types';
 import type { StepProps } from './stepProps';
 import { fill } from './text';
 import { FlipChallenge, TimedChallenge, Silence, Luz, Ignite, Purpose } from './steps/Moments';
+import Final from './screens/Final';
 import { SecretChoice, JointChoice, SelfGuess, SecretSlider, RankOrder } from './steps/Choices';
 
 function Placeholder({ step, state, dispatch }: StepProps) {
@@ -26,6 +27,7 @@ export const REGISTRY: Partial<Record<StepKind, ComponentType<StepProps>>> = {
   luz: Luz,
   ignite: Ignite,
   purpose: Purpose,
+  cartaInvite: Final,
 };
 
 export default function StepRenderer(props: StepProps) {

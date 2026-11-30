@@ -8,6 +8,7 @@ import Handoff from './ui/screens/Handoff';
 import Corona from './ui/Corona';
 import StepRenderer from './ui/StepRenderer';
 import { clearState } from './engine/persist';
+import WaitGuide from './ui/screens/WaitGuide';
 
 function Game() {
   const { state, step, marks, dispatch } = useGame();
@@ -16,14 +17,13 @@ function Game() {
 
   if (!state.started) return <Start onStart={(a, b) => dispatch({ type: 'start', a, b })} />;
 
-  const finishedScreen = <div className="stage center"><h2>Esperen al guía para el cierre</h2></div>;
   const vela = step ? VELAS[step.vela - 1] : undefined;
   const firstOfVela = step && STEPS.findIndex((s) => s.vela === step.vela) === state.stepIndex;
   const showIntro = !!(vela && firstOfVela && !introSeen.includes(vela.n) && !state.handoffPending);
   const glow = 1 + Math.min(state.points, 1600) / 3200;
 
   let body;
-  if (!step) body = finishedScreen;
+  if (!step) body = <WaitGuide />;
   else if (state.handoffPending) body = <Handoff name={state.names[state.turn === 'b' ? 'b' : 'a']} onReady={() => dispatch({ type: 'confirmHandoff' })} />;
   else if (showIntro) body = <VelaIntro vela={vela!} onGo={() => setIntroSeen([...introSeen, vela!.n])} />;
   else body = <StepRenderer step={step} state={state} marks={marks} dispatch={dispatch} />;
