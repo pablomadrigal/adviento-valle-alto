@@ -1,0 +1,117 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { renderAt, click } from './helpers';
+import TalkTimer from '../../src/ui/steps/TalkTimer';
+
+afterEach(() => vi.useRealTimers());
+
+describe('SecretChoice', () => {
+  it('hides a pick during b turn, then reveals both with the talk prompt', async () => {
+    renderAt('v1-peso');
+    await click('En la salud');
+    await click('Confirmar');
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
+    expect(screen.queryByRole('button', { name: 'En la salud', pressed: true })).not.toBeInTheDocument();
+    await click('Con la familia');
+    await click('Confirmar');
+    expect(await screen.findByText('En la salud')).toBeInTheDocument();
+    expect(screen.getByText('Con la familia')).toBeInTheDocument();
+    expect(screen.getByText('Cuéntale el momento.')).toBeInTheDocument();
+    await click('Seguir');
+    expect(await screen.findByText('¿Dónde estuvo Dios en nuestro año?')).toBeInTheDocument();
+  });
+
+  it('celebrates when both picked the same', async () => {
+    renderAt('v1-peso');
+    await click('En la salud');
+    await click('Confirmar');
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
+    await click('En la salud');
+    await click('Confirmar');
+    expect(await screen.findByText('¡Coincidieron!')).toBeInTheDocument();
+  });
+
+  it('Confirmar without a pick shows an error', async () => {
+    renderAt('v1-peso');
+    await click('Confirmar');
+    expect(await screen.findByText('Elige una opción primero')).toBeInTheDocument();
+  });
+});
+
+describe('JointChoice', () => {
+  it('stores one joint answer and shows the talk prompt', async () => {
+    renderAt('v1-dios');
+    await click('En una alegría');
+    await click('Confirmar');
+    expect(await screen.findByText('Pongan nombre a ese momento o a esa persona.')).toBeInTheDocument();
+  });
+});
+
+describe('SelfGuess', () => {
+  it('each answers and guesses; reveal marks hits and points update', async () => {
+    renderAt('v3-mejor');
+    await click('Un viaje');
+    await click('Confirmar');
+    expect(await screen.findByText('¿Cuál fue el mejor momento del año para Beto?')).toBeInTheDocument();
+    await click('Un logro');
+    await click('Confirmar');
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
+    await click('Un logro');
+    await click('Confirmar');
+    await screen.findByText('¿Cuál fue el mejor momento del año para Ana?');
+    await click('Un día normal juntos');
+    await click('Confirmar');
+    expect(await screen.findByText('Ana le atinó')).toBeInTheDocument();
+    expect(screen.getByText('Beto no le atinó')).toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+  });
+});
+
+describe('SecretSlider', () => {
+  it('labels the range and shows the gap prompt when far apart', async () => {
+    renderAt('v1-clima');
+    const slider = await screen.findByRole('slider');
+    fireEvent.change(slider, { target: { value: '10' } });
+    expect(screen.getByText('Tormenta fuerte')).toBeInTheDocument();
+    fireEvent.change(slider, { target: { value: '95' } });
+    expect(screen.getByText('Puro sol')).toBeInTheDocument();
+    await click('Confirmar');
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '20' } });
+    await click('Confirmar');
+    expect(await screen.findByText(/Sus puntos quedaron lejos/)).toBeInTheDocument();
+  });
+});
+
+describe('RankOrder', () => {
+  it('reorders with buttons and reveals each top 3', async () => {
+    renderAt('v4-necesidad');
+    await click('Subir Fe');
+    await click('Subir Fe');
+    await click('Confirmar');
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
+    await click('Confirmar');
+    const tops = await screen.findAllByTestId('top3');
+    expect(tops[0]).toHaveTextContent(/1\.\s*Fe/);
+    expect(tops[1]).toHaveTextContent(/1\.\s*Tiempo juntos/);
+  });
+});
+
+describe('TalkTimer', () => {
+  it('counts down, shows ¡Tiempo! at 0 without advancing, and Seguir calls onDone', async () => {
+    vi.useFakeTimers();
+    const done = vi.fn();
+    render(<TalkTimer text="Cuéntale" seconds={3} onDone={done} />);
+    expect(screen.getByText('0:03')).toBeInTheDocument();
+    for (let i = 0; i < 3; i++) act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText('¡Tiempo!')).toBeInTheDocument();
+    expect(done).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir' }));
+    expect(done).toHaveBeenCalledOnce();
+  });
+});

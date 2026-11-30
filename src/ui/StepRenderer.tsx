@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { StepKind } from '../engine/types';
 import type { StepProps } from './stepProps';
 import { fill } from './text';
+import { SecretChoice, JointChoice, SelfGuess, SecretSlider, RankOrder } from './steps/Choices';
 
 function Placeholder({ step, state, dispatch }: StepProps) {
   return (
@@ -12,7 +13,13 @@ function Placeholder({ step, state, dispatch }: StepProps) {
   );
 }
 
-export const REGISTRY: Partial<Record<StepKind, ComponentType<StepProps>>> = {};
+export const REGISTRY: Partial<Record<StepKind, ComponentType<StepProps>>> = {
+  secretChoice: SecretChoice,
+  jointChoice: JointChoice,
+  selfGuess: SelfGuess,
+  secretSlider: SecretSlider,
+  rankOrder: RankOrder,
+};
 
 export default function StepRenderer(props: StepProps) {
   const C = REGISTRY[props.step.kind] ?? Placeholder;
