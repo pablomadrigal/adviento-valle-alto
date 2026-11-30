@@ -23,13 +23,16 @@ function Game() {
 
   const vela = step ? VELAS[step.vela - 1] : undefined;
   const firstOfVela = step && STEPS.findIndex((s) => s.vela === step.vela) === state.stepIndex;
-  const showIntro = !!(vela && firstOfVela && !introSeen.includes(vela.n) && !state.handoffPending);
+  const showIntro = !!(vela && firstOfVela && !introSeen.includes(vela.n));
   const glow = 1 + Math.min(state.points, 1600) / 3200;
 
   let body;
   if (!step) body = <WaitGuide onBack={() => dispatch({ type: 'reopenFinal' })} />;
-  else if (state.handoffPending) body = <Handoff name={state.names[state.turn === 'b' ? 'b' : 'a']} onReady={() => dispatch({ type: 'confirmHandoff' })} />;
   else if (showIntro) body = <VelaIntro vela={vela!} onGo={() => setIntroSeen([...introSeen, vela!.n])} />;
+  else if (state.handoffPending) {
+    const who = state.turn === 'b' ? 'b' : 'a';
+    body = <Handoff name={state.names[who]} other={state.names[who === 'a' ? 'b' : 'a']} onReady={() => dispatch({ type: 'confirmHandoff' })} />;
+  }
   else body = <StepRenderer step={step} state={state} marks={marks} dispatch={dispatch} />;
 
   return (

@@ -42,7 +42,7 @@ export function JointChoice({ step, state, dispatch }: StepProps) {
   if (!joint) {
     return (
       <div>
-        {step.hint && <p className="pill">{step.hint}</p>}
+        <p className="pill">👫 Los dos juntos · {step.hint ?? 'Platíquenlo y elijan'}</p>
         <PickAndConfirm title={fill(step.prompt, state)} options={step.options ?? []} onConfirm={(v) => dispatch({ type: 'answer', stepId: step.id, who: 'joint', value: v })} />
       </div>
     );

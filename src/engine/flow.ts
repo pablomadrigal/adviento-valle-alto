@@ -24,15 +24,24 @@ export function currentStep(state: GameState, steps: Step[]): Step | undefined {
   return state.finished ? undefined : steps[state.stepIndex];
 }
 
+/** Who answers first on a secret step: it alternates from one secret step to the next. */
+export function starterFor(index: number, steps: Step[]): Who {
+  const n = steps.slice(0, index).filter((s) => isSequential(s.kind)).length;
+  return n % 2 === 0 ? 'a' : 'b';
+}
+
+const otherOf = (w: Who): Who => (w === 'a' ? 'b' : 'a');
+
 function enterStep(state: GameState, index: number, steps: Step[]): GameState {
   if (index >= steps.length) {
     return { ...state, stepIndex: steps.length, finished: true, handoffPending: false };
   }
+  const seq = isSequential(steps[index].kind);
   return {
     ...state,
     stepIndex: index,
-    turn: isSequential(steps[index].kind) ? 'a' : 'both',
-    handoffPending: false,
+    turn: seq ? starterFor(index, steps) : 'both',
+    handoffPending: seq,
   };
 }
 
@@ -44,13 +53,16 @@ export function partDone(step: Step, ans: Answer | undefined, who: Who): boolean
   return answered && (who === 'a' ? ans.guessA : ans.guessB) !== undefined;
 }
 
-function afterPartUpdate(state: GameState, step: Step, prevAns: Answer | undefined): GameState {
+function afterPartUpdate(state: GameState, step: Step, prevAns: Answer | undefined, steps: Step[]): GameState {
   const ans = state.answers[step.id];
-  if (state.turn === 'a' && partDone(step, ans, 'a')) {
-    return { ...state, turn: 'b', handoffPending: true };
+  const first = starterFor(steps.indexOf(step), steps);
+  const second = otherOf(first);
+  if (state.turn === first && partDone(step, ans, first) && !partDone(step, ans, second)) {
+    return { ...state, turn: second, handoffPending: true };
   }
-  const bJustDone = !partDone(step, prevAns, 'b') && partDone(step, ans, 'b');
-  if (bJustDone && step.scored) {
+  const bothNow = partDone(step, ans, 'a') && partDone(step, ans, 'b');
+  const bothBefore = partDone(step, prevAns, 'a') && partDone(step, prevAns, 'b');
+  if (bothNow && !bothBefore && step.scored) {
     const hits = (ans.guessA === ans.b ? 1 : 0) + (ans.guessB === ans.a ? 1 : 0);
     return { ...state, points: state.points + hits * 100 };
   }
@@ -77,7 +89,7 @@ export function reduce(state: GameState, action: Action, steps: Step[]): GameSta
       } else if (action.who === 'a') next.guessA = action.value;
       else next.guessB = action.value;
       const updated = { ...state, answers: { ...state.answers, [step.id]: next } };
-      return isSequential(step.kind) ? afterPartUpdate(updated, step, prev) : updated;
+      return isSequential(step.kind) ? afterPartUpdate(updated, step, prev, steps) : updated;
     }
     case 'confirmHandoff':
       return { ...state, handoffPending: false };

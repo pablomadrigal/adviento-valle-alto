@@ -12,7 +12,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('review #1: single-finger devices get the turns fallback', () => {
   it('shows the fallback after two single-finger attempts', async () => {
-    renderAt('v1-ignite');
+    await renderAt('v1-ignite');
     const a = await screen.findByTestId('finger-a');
     vi.useFakeTimers();
     for (let i = 0; i < 2; i++) {
@@ -34,7 +34,7 @@ describe('review #2: a double tap never skips a step', () => {
   });
 
   it('double-tapping "Guardar nuestra luz" lands on the ignite step', async () => {
-    renderAt('v1-luz');
+    await renderAt('v1-luz');
     fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'Esperamos paz' } });
     const save = screen.getByRole('button', { name: 'Guardar nuestra luz' });
     fireEvent.click(save);
@@ -94,7 +94,7 @@ describe('review #4: final card layout fits', () => {
 
 describe('review #5: the card is not lost after Terminar', () => {
   it('the wait screen can go back to the card', async () => {
-    renderAt('v4-final');
+    await renderAt('v4-final');
     await click('Terminar');
     await click('Ver nuestra tarjeta');
     expect(await screen.findByText('¡Su corona está encendida!')).toBeInTheDocument();
@@ -103,7 +103,7 @@ describe('review #5: the card is not lost after Terminar', () => {
 
 describe('review #6: finger circles resist iOS selection and callouts', () => {
   it('blocks context menu and text selection on the circles', async () => {
-    renderAt('v1-ignite');
+    await renderAt('v1-ignite');
     const a = await screen.findByTestId('finger-a');
     expect(fireEvent.contextMenu(a)).toBe(false);
     expect(a.style.getPropertyValue('-webkit-user-select') || a.style.userSelect).toBe('none');
@@ -112,7 +112,7 @@ describe('review #6: finger circles resist iOS selection and callouts', () => {
 
 describe('review #7: skip to end asks first', () => {
   it('needs a confirmation', async () => {
-    renderAt('v1-peso');
+    await renderAt('v1-peso');
     await click(/Ir al final/);
     expect(screen.queryByText('Su propósito para esta Navidad')).not.toBeInTheDocument();
     await click('Sí, ir al final');
@@ -122,7 +122,7 @@ describe('review #7: skip to end asks first', () => {
 
 describe('review #8: ranking list lets the page scroll', () => {
   it('only the drag handles block touch scrolling', async () => {
-    renderAt('v4-necesidad');
+    await renderAt('v4-necesidad');
     const handles = await screen.findAllByLabelText(/^Arrastrar /);
     expect(handles).toHaveLength(6);
     const item = handles[0].closest('li')!;

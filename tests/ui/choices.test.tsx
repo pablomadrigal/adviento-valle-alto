@@ -7,11 +7,11 @@ afterEach(() => vi.useRealTimers());
 
 describe('SecretChoice', () => {
   it('hides a pick during b turn, then reveals both with the talk prompt', async () => {
-    renderAt('v1-peso');
+    await renderAt('v1-peso');
     await click('En la salud');
     await click('Confirmar');
-    await click(/Soy Beto/);
-    await screen.findByText(/Turno de Beto/);
+    await click(/Soy Ana/);
+    await screen.findByText(/Turno de Ana/);
     expect(screen.queryByRole('button', { name: 'En la salud', pressed: true })).not.toBeInTheDocument();
     await click('Con la familia');
     await click('Confirmar');
@@ -23,18 +23,18 @@ describe('SecretChoice', () => {
   });
 
   it('celebrates when both picked the same', async () => {
-    renderAt('v1-peso');
+    await renderAt('v1-peso');
     await click('En la salud');
     await click('Confirmar');
-    await click(/Soy Beto/);
-    await screen.findByText(/Turno de Beto/);
+    await click(/Soy Ana/);
+    await screen.findByText(/Turno de Ana/);
     await click('En la salud');
     await click('Confirmar');
     expect(await screen.findByText('¡Coincidieron!')).toBeInTheDocument();
   });
 
   it('Confirmar without a pick shows an error', async () => {
-    renderAt('v1-peso');
+    await renderAt('v1-peso');
     await click('Confirmar');
     expect(await screen.findByText('Elige una opción primero')).toBeInTheDocument();
   });
@@ -42,7 +42,7 @@ describe('SecretChoice', () => {
 
 describe('JointChoice', () => {
   it('stores one joint answer and shows the talk prompt', async () => {
-    renderAt('v1-dios');
+    await renderAt('v1-dios');
     await click('En una alegría');
     await click('Confirmar');
     expect(await screen.findByText('Pongan nombre a ese momento o a esa persona.')).toBeInTheDocument();
@@ -51,28 +51,28 @@ describe('JointChoice', () => {
 
 describe('SelfGuess', () => {
   it('each answers and guesses; reveal marks hits and points update', async () => {
-    renderAt('v3-mejor');
+    await renderAt('v3-mejor');
     await click('Un viaje');
     await click('Confirmar');
-    expect(await screen.findByText('¿Cuál fue el mejor momento del año para Beto?')).toBeInTheDocument();
+    expect(await screen.findByText('¿Cuál fue el mejor momento del año para Ana?')).toBeInTheDocument();
     await click('Un logro');
     await click('Confirmar');
-    await click(/Soy Beto/);
-    await screen.findByText(/Turno de Beto/);
+    await click(/Soy Ana/);
+    await screen.findByText(/Turno de Ana/);
     await click('Un logro');
     await click('Confirmar');
-    await screen.findByText('¿Cuál fue el mejor momento del año para Ana?');
+    await screen.findByText('¿Cuál fue el mejor momento del año para Beto?');
     await click('Un día normal juntos');
     await click('Confirmar');
-    expect(await screen.findByText('Ana le atinó')).toBeInTheDocument();
-    expect(screen.getByText('Beto no le atinó')).toBeInTheDocument();
+    expect(await screen.findByText('Beto le atinó')).toBeInTheDocument();
+    expect(screen.getByText('Ana no le atinó')).toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
   });
 });
 
 describe('SecretSlider', () => {
   it('labels the range and shows the gap prompt when far apart', async () => {
-    renderAt('v1-clima');
+    await renderAt('v1-clima');
     const slider = await screen.findByRole('slider');
     fireEvent.change(slider, { target: { value: '10' } });
     expect(screen.getByText('Tormenta fuerte')).toBeInTheDocument();
@@ -89,16 +89,16 @@ describe('SecretSlider', () => {
 
 describe('RankOrder', () => {
   it('reorders with buttons and reveals each top 3', async () => {
-    renderAt('v4-necesidad');
+    await renderAt('v4-necesidad');
     await click('Subir Fe');
     await click('Subir Fe');
     await click('Confirmar');
-    await click(/Soy Beto/);
-    await screen.findByText(/Turno de Beto/);
+    await click(/Soy Ana/);
+    await screen.findByText(/Turno de Ana/);
     await click('Confirmar');
     const tops = await screen.findAllByTestId('top3');
-    expect(tops[0]).toHaveTextContent(/1\.\s*Fe/);
-    expect(tops[1]).toHaveTextContent(/1\.\s*Tiempo juntos/);
+    expect(tops[0]).toHaveTextContent(/1\.\s*Tiempo juntos/);
+    expect(tops[1]).toHaveTextContent(/1\.\s*Fe/);
   });
 });
 

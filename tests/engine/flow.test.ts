@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { initialState, reduce, currentStep } from '../../src/engine/flow';
+import { initialState, reduce, currentStep, starterFor } from '../../src/engine/flow';
 import type { Step, GameState, Action } from '../../src/engine/types';
 
 const steps: Step[] = [
@@ -20,11 +20,17 @@ describe('flow reducer', () => {
     expect(s.names).toEqual({ a: 'Ana', b: 'Beto' });
     expect(s.stepIndex).toBe(0);
     expect(s.turn).toBe('a');
+    expect(s.handoffPending).toBe(true);
     expect(currentStep(s, steps)?.id).toBe('s1');
   });
 
+  it('secret steps alternate who starts', () => {
+    expect(starterFor(0, steps)).toBe('a');
+    expect(starterFor(3, steps)).toBe('b');
+  });
+
   it('secret choice: a answers, handoff, b answers, next advances', () => {
-    let s = run([{ type: 'start', a: 'Ana', b: 'Beto' }, { type: 'answer', stepId: 's1', who: 'a', value: 'x' }]);
+    let s = run([{ type: 'start', a: 'Ana', b: 'Beto' }, { type: 'confirmHandoff' }, { type: 'answer', stepId: 's1', who: 'a', value: 'x' }]);
     expect(s.handoffPending).toBe(true);
     expect(s.turn).toBe('b');
     s = run([{ type: 'confirmHandoff' }], s);
@@ -45,13 +51,23 @@ describe('flow reducer', () => {
   it('scored selfGuess adds 100 per correct guess', () => {
     let s = run([{ type: 'start', a: 'A', b: 'B' }, { type: 'next' }, { type: 'next' }, { type: 'next' }]);
     expect(currentStep(s, steps)?.id).toBe('g1');
+    expect(s.turn).toBe('b');
+    expect(s.handoffPending).toBe(true);
     s = run(
       [
-        { type: 'answer', stepId: 'g1', who: 'a', value: 'x' },
-        { type: 'guess', stepId: 'g1', who: 'a', value: 'y' },
         { type: 'confirmHandoff' },
         { type: 'answer', stepId: 'g1', who: 'b', value: 'y' },
         { type: 'guess', stepId: 'g1', who: 'b', value: 'z' },
+      ],
+      s,
+    );
+    expect(s.turn).toBe('a');
+    expect(s.handoffPending).toBe(true);
+    s = run(
+      [
+        { type: 'confirmHandoff' },
+        { type: 'answer', stepId: 'g1', who: 'a', value: 'x' },
+        { type: 'guess', stepId: 'g1', who: 'a', value: 'y' },
       ],
       s,
     );

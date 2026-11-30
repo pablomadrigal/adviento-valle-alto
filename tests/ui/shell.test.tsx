@@ -31,6 +31,14 @@ describe('shell', () => {
     expect(screen.getByText(/Rm 15,13/)).toBeInTheDocument();
   });
 
+  it('the first person also gets a pass-the-phone screen after the vela intro', async () => {
+    startGame();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
+    vi.useRealTimers();
+    expect(await screen.findByText('Pásale el celular a Ana')).toBeInTheDocument();
+    expect(screen.getByText(/Beto, ¡sin espiar/)).toBeInTheDocument();
+  });
+
   it('shows the handoff screen and hides the step while handoff is pending', async () => {
     saveState({ ...initialState(), started: true, names: { a: 'Ana', b: 'Beto' }, stepIndex: 1, turn: 'b', handoffPending: true, answers: { 'v1-peso': { a: 'En la salud' } } });
     render(<App />);

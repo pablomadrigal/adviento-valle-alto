@@ -7,7 +7,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('FlipChallenge', () => {
   it('shows the difficult-year variant after flipping, with a skippable timer', async () => {
-    renderAt('v1-reto', { answers: { 'v1-clima': { a: 10, b: 10 } } });
+    await renderAt('v1-reto', { answers: { 'v1-clima': { a: 10, b: 10 } } });
     await click('Voltear la carta');
     expect(await screen.findByText(/Gracias por quedarte, aun cuando/)).toBeInTheDocument();
     await click('Empezar cronómetro (60 s)');
@@ -17,7 +17,7 @@ describe('FlipChallenge', () => {
   });
 
   it('shows the default variant otherwise', async () => {
-    renderAt('v1-reto');
+    await renderAt('v1-reto');
     await click('Voltear la carta');
     expect(await screen.findByText(/Lo que más admiré de ti/)).toBeInTheDocument();
   });
@@ -25,7 +25,7 @@ describe('FlipChallenge', () => {
 
 describe('Silence', () => {
   it('shows the vela verse and Amén advances', async () => {
-    renderAt('v2-silencio');
+    await renderAt('v2-silencio');
     expect(await screen.findByText(/La paz les dejo/)).toBeInTheDocument();
     await click('Amén');
     expect(await screen.findByText('Su luz de esperanza')).toBeInTheDocument();
@@ -34,7 +34,7 @@ describe('Silence', () => {
 
 describe('Luz', () => {
   it('requires text, caps at 120 chars, and saves the luz', async () => {
-    renderAt('v1-luz');
+    await renderAt('v1-luz');
     await click('Guardar nuestra luz');
     expect(screen.getByText('Escriban su luz antes de encender')).toBeInTheDocument();
     const box = screen.getByRole('textbox');
@@ -50,7 +50,7 @@ describe('Ignite', () => {
   const circles = async () => [await screen.findByTestId('finger-a'), screen.getByTestId('finger-b')];
 
   it('lights when both fingers stay 1500 ms', async () => {
-    renderAt('v1-ignite');
+    await renderAt('v1-ignite');
     const [a, b] = await circles();
     vi.useFakeTimers();
     fireEvent.pointerDown(a);
@@ -61,7 +61,7 @@ describe('Ignite', () => {
   });
 
   it('does not light if one finger lifts early, and offers the fallback after 2 tries', async () => {
-    renderAt('v1-ignite');
+    await renderAt('v1-ignite');
     const [a, b] = await circles();
     vi.useFakeTimers();
     for (let i = 0; i < 2; i++) {
@@ -85,7 +85,7 @@ describe('Ignite', () => {
 
 describe('Purpose', () => {
   it('offers 3 personalized purposes plus writing their own', async () => {
-    renderAt('v4-proposito', { answers: { 'v1-dios': { joint: 'Honestamente, lo sentimos lejos' } } });
+    await renderAt('v4-proposito', { answers: { 'v1-dios': { joint: 'Honestamente, lo sentimos lejos' } } });
     expect(await screen.findByRole('button', { name: /Confesarnos juntos antes de Navidad/ })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(3);
     await click('Escribir el nuestro');
