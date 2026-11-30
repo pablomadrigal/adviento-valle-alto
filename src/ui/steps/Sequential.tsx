@@ -3,6 +3,7 @@ import { partDone } from '../../engine/flow';
 import type { Who } from '../../engine/types';
 import type { StepProps } from '../stepProps';
 import TalkTimer from './TalkTimer';
+import { personalTalk } from '../talk';
 
 /**
  * Shared shell for "eligen en secreto → se revela → se hablan" steps.
@@ -26,11 +27,14 @@ export default function Sequential({ props, input, reveal, talkOnly }: { props: 
   }
 
   const extra = step.gapTalk && marks.climaGap ? step.gapTalk : undefined;
+  const pt = personalTalk(step, ans, state.names);
+  const talkText = pt.same && pt.header ? pt.header : step.talk?.text ?? '';
+  const questions = !pt.same && pt.a && pt.b ? { a: pt.a, b: pt.b } : undefined;
   return (
     <div>
       {reveal()}
       {step.talk ? (
-        <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} onDone={next} extra={extra} only={talkOnly} />
+        <TalkTimer text={talkText} seconds={step.talk.seconds} names={state.names} onDone={next} extra={extra} only={talkOnly} questions={questions} />
       ) : (
         <button className="btn" onClick={next}>Seguir</button>
       )}

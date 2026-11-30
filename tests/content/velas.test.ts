@@ -53,8 +53,8 @@ describe('content', () => {
     expect(UNIVERSAL_PURPOSES.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('every talk gives each person 30 seconds', () => {
-    for (const s of STEPS.filter((x) => x.talk)) expect(s.talk!.seconds).toBe(30);
+  it('talks are 30 seconds per person, and 60 seconds when they answer together', () => {
+    for (const s of STEPS.filter((x) => x.talk)) expect(s.talk!.seconds, s.id).toBe(s.kind === 'jointChoice' ? 60 : 30);
   });
 
   it('has one spotlight per vela, with owners alternating', () => {

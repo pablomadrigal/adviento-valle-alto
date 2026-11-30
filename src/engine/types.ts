@@ -43,6 +43,11 @@ export interface Step {
   /** Prompt used when the partner guesses ({a}/{b} = names). */
   guessPrompt?: string;
   talk?: { text: string; seconds: number };
+  /**
+   * Personalized talk prompts for steps both answer. Tokens: {me}, {other},
+   * {mine} (my answer), {theirs} (the other's answer).
+   */
+  talkPair?: { same: string; diff: string };
   /** Extra talk prompt shown only when marks.climaGap is true. */
   gapTalk?: string;
   scored?: boolean;

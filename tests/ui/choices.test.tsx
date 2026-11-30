@@ -18,7 +18,7 @@ describe('SecretChoice', () => {
     await click('Confirmar');
     expect(await screen.findByText('Cómo me cuidaste')).toBeInTheDocument();
     expect(screen.getByText('Cómo perdonaste')).toBeInTheDocument();
-    expect(screen.getByText('Dile cuándo lo viste.')).toBeInTheDocument();
+    expect(screen.getAllByText(/Dile cuándo lo viste\./)).toHaveLength(2);
     await click('Seguir');
     expect(await screen.findByText('Volteen la carta')).toBeInTheDocument();
   });

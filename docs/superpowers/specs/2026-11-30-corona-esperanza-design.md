@@ -236,3 +236,5 @@ El orden de construcción: **primero el recorrido completo con todas las interac
 - **Pláticas:** hay dos contadores de 30 segundos, uno por persona. Cualquiera de los dos puede empezar.
 - **Letrero "Contesten los dos juntos":** aparece en grande en las respuestas en pareja, en la luz de esperanza y en el propósito.
 - **"En el foco":** es una dinámica nueva. Uno contesta sobre sí mismo, el otro adivina y solo se platica de quien contestó. Hay uno por vela y el foco se alterna entre los dos: `v1-peso` (A), `v2-dentro` (B), `v3-risa` (A, con puntos), `v4-espero` (B). Se quitó `v3-plan` para compensar el tiempo.
+- **Cronómetros según el tipo de pregunta:** cuando contestan los dos por separado hay dos de 30 s. En "En el foco" hay uno de 30 s solo para quien está en el foco. Cuando contestan juntos hay uno solo de 1 minuto.
+- **Pláticas personalizadas (`talkPair`):** si contestaron distinto, cada uno recibe su pregunta armada con las dos respuestas, por ejemplo "Ana, ¿por qué crees que a Pablo le robó más la paz «el dinero» y a ti «las prisas»?". Si contestaron igual, reciben una sola invitación en común.

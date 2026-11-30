@@ -53,7 +53,7 @@ export function JointChoice({ step, state, dispatch }: StepProps) {
     <div>
       <h2>{fill(step.prompt, state)}</h2>
       <RevealCard name="Juntos eligieron">{joint}</RevealCard>
-      {step.talk ? <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} onDone={next} /> : <button className="btn" onClick={next}>Seguir</button>}
+      {step.talk ? <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} shared onDone={next} /> : <button className="btn" onClick={next}>Seguir</button>}
     </div>
   );
 }
@@ -149,8 +149,8 @@ export function Spotlight(props: StepProps) {
   );
 }
 
-export const sliderText = (v: number) =>
-  v < 20 ? 'Tormenta fuerte' : v < 45 ? 'Lluvioso, pero aguantamos' : v < 70 ? 'Nublado con ratos de sol' : v < 88 ? 'Mayormente soleado' : 'Puro sol';
+export { sliderText } from '../talk';
+import { sliderText } from '../talk';
 
 function SliderInput({ title, labels, onConfirm }: { title: string; labels: [string, string]; onConfirm: (v: number) => void }) {
   const [v, setV] = useState(50);

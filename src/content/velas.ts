@@ -53,8 +53,12 @@ export const STEPS: Step[] = [
     id: 'v1-clima', vela: 1, kind: 'secretSlider', essential: true,
     prompt: 'Si este año fuera un clima, ¿cómo fue para nosotros?',
     sliderLabels: ['Tormenta', 'Sol'],
-    gapTalk: 'Sus puntos quedaron lejos. ¿Qué vivió el otro este año que tú quizá no viste?',
+    gapTalk: 'Sus puntos quedaron lejos: escúchense con calma.',
     talk: { text: 'Cuéntale por qué pusiste tu punto ahí.', seconds: 30 },
+    talkPair: {
+      same: 'Los dos lo vieron «{mine}». Cuéntense por qué.',
+      diff: '{me}, tú pusiste «{mine}» y {other} «{theirs}». ¿Qué vivió {other} este año que tú quizá no viste?',
+    },
   },
   {
     id: 'v1-peso', vela: 1, kind: 'spotlight', essential: false,
@@ -68,13 +72,17 @@ export const STEPS: Step[] = [
     prompt: '¿Dónde estuvo Dios en nuestro año?',
     hint: 'Platíquenlo y elijan juntos',
     options: ['En una persona', 'En algo difícil', 'En una alegría', FE_LEJOS],
-    talk: { text: 'Pongan nombre a ese momento o a esa persona.', seconds: 30 },
+    talk: { text: 'Pongan nombre a ese momento o a esa persona.', seconds: 60 },
   },
   {
     id: 'v1-esperanza', vela: 1, kind: 'secretChoice', essential: false,
     prompt: 'Lo que me dio esperanza en nosotros este año fue…',
     options: ['Cómo me cuidaste', 'Cómo perdonaste', 'Cómo trabajaste por nosotros', 'Cómo rezaste', 'Cómo te reíste conmigo'],
     talk: { text: 'Dile cuándo lo viste.', seconds: 30 },
+    talkPair: {
+      same: '¡A los dos les dio esperanza «{mine}»! Cuéntense cuándo lo vieron.',
+      diff: '{me}, a ti te dio esperanza «{mine}» y a {other} «{theirs}». Dile cuándo lo viste.',
+    },
   },
   {
     id: 'v1-reto', vela: 1, kind: 'flipChallenge', essential: false,
@@ -93,6 +101,10 @@ export const STEPS: Step[] = [
     prompt: 'Lo que más nos robó la paz este año fue…',
     options: Object.values(LADRON),
     talk: { text: '¿Lo ves igual? Cuéntale.', seconds: 30 },
+    talkPair: {
+      same: 'A los dos les robó la paz «{mine}». ¿Qué pueden hacer juntos para que el próximo año sea distinto?',
+      diff: '{me}, ¿por qué crees que a {other} le robó más la paz «{theirs}» y a ti «{mine}»?',
+    },
   },
   {
     id: 'v2-dentro', vela: 2, kind: 'spotlight', essential: false,
@@ -107,6 +119,10 @@ export const STEPS: Step[] = [
     guessPrompt: 'Y cuando discuten, ¿qué suele hacer {other}?',
     options: ['Cerrarme', 'Levantar la voz', 'Irme', 'Ceder para no pelear', 'Insistir hasta ganar'],
     talk: { text: '¿Qué necesitas del otro en ese momento? Díganselo.', seconds: 30 },
+    talkPair: {
+      same: 'Los dos suelen «{mine}». ¿Qué necesita cada uno del otro en ese momento?',
+      diff: '{me}, tú escogiste «{mine}» y {other} «{theirs}». ¿Qué necesitas de {other} cuando pasa eso?',
+    },
   },
   {
     id: 'v2-perdon', vela: 2, kind: 'flipChallenge', essential: true,
@@ -135,6 +151,11 @@ export const STEPS: Step[] = [
     prompt: 'Mi mejor momento del año fue…',
     guessPrompt: '¿Cuál fue el mejor momento del año para {other}?',
     options: ['Un viaje', 'Una fiesta familiar', 'Un logro', 'Un día normal juntos'],
+    talk: { text: 'Cuéntense ese momento.', seconds: 30 },
+    talkPair: {
+      same: '¡Para los dos fue «{mine}»! ¿Fue el mismo momento?',
+      diff: '{me}, para ti fue «{mine}» y para {other} «{theirs}». Cuéntale tu momento.',
+    },
   },
   {
     id: 'v3-risa', vela: 3, kind: 'spotlight', essential: false, scored: true,
@@ -149,6 +170,10 @@ export const STEPS: Step[] = [
     guessPrompt: '¿Qué crees que {other} admira más de ti?',
     options: ['Paciencia', 'Fe', 'Ternura', 'Trabajo', 'Humor', 'Fortaleza'],
     talk: { text: 'Dile por qué.', seconds: 30 },
+    talkPair: {
+      same: '¡Los dos se admiran lo mismo: «{mine}»! Díganse por qué.',
+      diff: '{me}, lo que más admiras de {other} es su «{mine}». Dile por qué.',
+    },
   },
   {
     id: 'v3-reto', vela: 3, kind: 'flipChallenge', essential: false,
@@ -168,6 +193,10 @@ export const STEPS: Step[] = [
     hint: 'Ordénalo: lo más importante arriba',
     options: ['Tiempo juntos', 'Paz', 'Fe', 'Salud', 'Estabilidad', 'Familia'],
     talk: { text: 'Comparen sus primeros lugares. ¿Por qué lo pusieron ahí?', seconds: 30 },
+    talkPair: {
+      same: '¡Los dos pusieron primero «{mine}»! ¿Qué harán juntos para cuidarlo?',
+      diff: '{me}, pusiste primero «{mine}» y {other} «{theirs}». ¿Por qué crees que para {other} eso va primero?',
+    },
   },
   {
     id: 'v4-espero', vela: 4, kind: 'spotlight', essential: false,
