@@ -229,3 +229,10 @@ El orden de construcción: **primero el recorrido completo con todas las interac
 - **Multitouch en algunos Android o iOS:** se resuelve con el respaldo por turnos.
 - **Conexión del salón:** la primera carga debe ser ligera.
 - **Pérdida del link de la carta:** riesgo aceptado.
+
+## 16. Cambios después de la primera prueba de Pablo (30 nov)
+
+- **Pase de celular siempre:** cada pregunta en secreto empieza con "Pásale el celular a…", también para quien abre. Quién empieza se va alternando.
+- **Pláticas:** hay dos contadores de 30 segundos, uno por persona. Cualquiera de los dos puede empezar.
+- **Letrero "Contesten los dos juntos":** aparece en grande en las respuestas en pareja, en la luz de esperanza y en el propósito.
+- **"En el foco":** es una dinámica nueva. Uno contesta sobre sí mismo, el otro adivina y solo se platica de quien contestó. Hay uno por vela y el foco se alterna entre los dos: `v1-peso` (A), `v2-dentro` (B), `v3-risa` (A, con puntos), `v4-espero` (B). Se quitó `v3-plan` para compensar el tiempo.

@@ -1,6 +1,6 @@
 import type { Action, Answer, GameState, Step, StepKind, Who } from './types';
 
-const SEQUENTIAL: StepKind[] = ['secretChoice', 'secretSlider', 'rankOrder', 'selfGuess'];
+const SEQUENTIAL: StepKind[] = ['secretChoice', 'secretSlider', 'rankOrder', 'selfGuess', 'spotlight'];
 
 export const isSequential = (kind: StepKind) => SEQUENTIAL.includes(kind);
 
@@ -24,9 +24,19 @@ export function currentStep(state: GameState, steps: Step[]): Step | undefined {
   return state.finished ? undefined : steps[state.stepIndex];
 }
 
-/** Who answers first on a secret step: it alternates from one secret step to the next. */
+/** Whose turn it is to be "en el foco": it alternates from one spotlight step to the next. */
+export function ownerFor(index: number, steps: Step[]): Who {
+  const n = steps.slice(0, index).filter((s) => s.kind === 'spotlight').length;
+  return n % 2 === 0 ? 'a' : 'b';
+}
+
+/**
+ * Who answers first on a secret step. On a spotlight it is the owner;
+ * on the other secret steps it alternates from one to the next.
+ */
 export function starterFor(index: number, steps: Step[]): Who {
-  const n = steps.slice(0, index).filter((s) => isSequential(s.kind)).length;
+  if (steps[index]?.kind === 'spotlight') return ownerFor(index, steps);
+  const n = steps.slice(0, index).filter((s) => isSequential(s.kind) && s.kind !== 'spotlight').length;
   return n % 2 === 0 ? 'a' : 'b';
 }
 
@@ -49,6 +59,7 @@ function enterStep(state: GameState, index: number, steps: Step[]): GameState {
 export function partDone(step: Step, ans: Answer | undefined, who: Who): boolean {
   if (!ans) return false;
   const answered = ans[who] !== undefined;
+  if (step.kind === 'spotlight') return answered || (who === 'a' ? ans.guessA : ans.guessB) !== undefined;
   if (step.kind !== 'selfGuess') return answered;
   return answered && (who === 'a' ? ans.guessA : ans.guessB) !== undefined;
 }
@@ -63,7 +74,10 @@ function afterPartUpdate(state: GameState, step: Step, prevAns: Answer | undefin
   const bothNow = partDone(step, ans, 'a') && partDone(step, ans, 'b');
   const bothBefore = partDone(step, prevAns, 'a') && partDone(step, prevAns, 'b');
   if (bothNow && !bothBefore && step.scored) {
-    const hits = (ans.guessA === ans.b ? 1 : 0) + (ans.guessB === ans.a ? 1 : 0);
+    const hits =
+      step.kind === 'spotlight'
+        ? (ans.guessA !== undefined && ans.guessA === ans.b) || (ans.guessB !== undefined && ans.guessB === ans.a) ? 1 : 0
+        : (ans.guessA === ans.b ? 1 : 0) + (ans.guessB === ans.a ? 1 : 0);
     return { ...state, points: state.points + hits * 100 };
   }
   return state;

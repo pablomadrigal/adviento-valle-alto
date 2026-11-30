@@ -8,7 +8,7 @@ import TalkTimer from './TalkTimer';
  * Shared shell for "eligen en secreto → se revela → se hablan" steps.
  * Shows the input for whoever has the phone, then the reveal and talk prompt.
  */
-export default function Sequential({ props, input, reveal }: { props: StepProps; input: (who: Who) => ReactNode; reveal: () => ReactNode }) {
+export default function Sequential({ props, input, reveal, talkOnly }: { props: StepProps; input: (who: Who) => ReactNode; reveal: () => ReactNode; talkOnly?: Who }) {
   const { step, state, marks, dispatch } = props;
   const ans = state.answers[step.id];
   const bothDone = partDone(step, ans, 'a') && partDone(step, ans, 'b');
@@ -30,7 +30,7 @@ export default function Sequential({ props, input, reveal }: { props: StepProps;
     <div>
       {reveal()}
       {step.talk ? (
-        <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} onDone={next} extra={extra} />
+        <TalkTimer text={step.talk.text} seconds={step.talk.seconds} names={state.names} onDone={next} extra={extra} only={talkOnly} />
       ) : (
         <button className="btn" onClick={next}>Seguir</button>
       )}

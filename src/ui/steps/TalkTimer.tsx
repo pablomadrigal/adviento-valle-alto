@@ -38,15 +38,17 @@ function PersonTimer({ name, seconds }: { name: string; seconds: number }) {
  * A talk invitation with one countdown per person. Either can start first,
  * and it never advances on its own.
  */
-export default function TalkTimer({ text, seconds, names, onDone, extra }: { text: string; seconds: number; names: Record<Who, string>; onDone: () => void; extra?: string }) {
+export default function TalkTimer({ text, seconds, names, onDone, extra, only }: { text: string; seconds: number; names: Record<Who, string>; onDone: () => void; extra?: string; only?: Who }) {
   return (
     <div className="card center" style={{ marginTop: 14 }}>
       {extra && <p style={{ color: 'var(--gold-2)', fontWeight: 600, marginTop: 0 }}>{extra}</p>}
       <p className="serif" style={{ fontSize: 21, margin: '0 0 4px' }}>{text}</p>
-      <p className="small muted" style={{ margin: '0 0 12px' }}>{seconds} segundos cada uno. Escojan quién empieza.</p>
+      <p className="small muted" style={{ margin: '0 0 12px' }}>
+        {only ? `${seconds} segundos para ${names[only]}. ${names[only === 'a' ? 'b' : 'a']}, solo escucha.` : `${seconds} segundos cada uno. Escojan quién empieza.`}
+      </p>
       <div style={{ display: 'flex', gap: 10 }}>
-        <PersonTimer name={names.a} seconds={seconds} />
-        <PersonTimer name={names.b} seconds={seconds} />
+        {(!only || only === 'a') && <PersonTimer name={names.a} seconds={seconds} />}
+        {(!only || only === 'b') && <PersonTimer name={names.b} seconds={seconds} />}
       </div>
       <button className="btn" onClick={onDone}>Seguir</button>
     </div>

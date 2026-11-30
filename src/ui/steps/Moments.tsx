@@ -5,6 +5,7 @@ import { pickVariant, pickPurposes } from '../../engine/rules';
 import { PURPOSE_POOL, UNIVERSAL_PURPOSES, VELAS } from '../../content/velas';
 import { fill } from '../text';
 import OptionList from './OptionList';
+import Together from '../Together';
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 export const velaDe = (n: number) => (n === 4 ? 'del amor' : `de la ${VELAS[n - 1].name.toLowerCase()}`);
@@ -93,7 +94,7 @@ export function Luz({ step, state, dispatch }: StepProps) {
   };
   return (
     <div>
-      <p className="pill">✨ Escríbanla juntos</p>
+      <Together title="Escríbanla los dos juntos" />
       <h2>{step.prompt}</h2>
       <p className="serif muted" style={{ fontSize: 19 }}>{step.luzPrompt}</p>
       <textarea rows={3} maxLength={120} value={text} placeholder={step.luzPrompt} onChange={(e) => { setText(e.target.value); setErr(false); }} />
@@ -226,7 +227,7 @@ export function Purpose({ step, state, marks, dispatch }: StepProps) {
   };
   return (
     <div>
-      {step.hint && <p className="pill">{step.hint}</p>}
+      <Together title="Elijan los dos juntos" sub={step.hint} />
       <h2>{fill(step.prompt, state)}</h2>
       {own === null ? (
         <>

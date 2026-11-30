@@ -5,6 +5,7 @@ export type StepKind =
   | 'secretChoice'
   | 'jointChoice'
   | 'selfGuess'
+  | 'spotlight'
   | 'secretSlider'
   | 'rankOrder'
   | 'flipChallenge'

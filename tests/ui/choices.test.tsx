@@ -6,35 +6,36 @@ import TalkTimer from '../../src/ui/steps/TalkTimer';
 afterEach(() => vi.useRealTimers());
 
 describe('SecretChoice', () => {
-  it('hides a pick during b turn, then reveals both with the talk prompt', async () => {
-    await renderAt('v1-peso');
-    await click('En la salud');
+  // v1-esperanza: Beto starts (secret steps alternate), then Ana
+  it('hides a pick during the other turn, then reveals both with the talk prompt', async () => {
+    await renderAt('v1-esperanza');
+    await click('Cómo me cuidaste');
     await click('Confirmar');
     await click(/Soy Ana/);
     await screen.findByText(/Turno de Ana/);
-    expect(screen.queryByRole('button', { name: 'En la salud', pressed: true })).not.toBeInTheDocument();
-    await click('Con la familia');
+    expect(screen.queryByRole('button', { name: 'Cómo me cuidaste', pressed: true })).not.toBeInTheDocument();
+    await click('Cómo perdonaste');
     await click('Confirmar');
-    expect(await screen.findByText('En la salud')).toBeInTheDocument();
-    expect(screen.getByText('Con la familia')).toBeInTheDocument();
-    expect(screen.getByText('Cuéntale el momento.')).toBeInTheDocument();
+    expect(await screen.findByText('Cómo me cuidaste')).toBeInTheDocument();
+    expect(screen.getByText('Cómo perdonaste')).toBeInTheDocument();
+    expect(screen.getByText('Dile cuándo lo viste.')).toBeInTheDocument();
     await click('Seguir');
-    expect(await screen.findByText('¿Dónde estuvo Dios en nuestro año?')).toBeInTheDocument();
+    expect(await screen.findByText('Volteen la carta')).toBeInTheDocument();
   });
 
   it('celebrates when both picked the same', async () => {
-    await renderAt('v1-peso');
-    await click('En la salud');
+    await renderAt('v1-esperanza');
+    await click('Cómo me cuidaste');
     await click('Confirmar');
     await click(/Soy Ana/);
     await screen.findByText(/Turno de Ana/);
-    await click('En la salud');
+    await click('Cómo me cuidaste');
     await click('Confirmar');
     expect(await screen.findByText('¡Coincidieron!')).toBeInTheDocument();
   });
 
   it('Confirmar without a pick shows an error', async () => {
-    await renderAt('v1-peso');
+    await renderAt('v1-esperanza');
     await click('Confirmar');
     expect(await screen.findByText('Elige una opción primero')).toBeInTheDocument();
   });
@@ -54,18 +55,18 @@ describe('SelfGuess', () => {
     await renderAt('v3-mejor');
     await click('Un viaje');
     await click('Confirmar');
-    expect(await screen.findByText('¿Cuál fue el mejor momento del año para Ana?')).toBeInTheDocument();
+    expect(await screen.findByText('¿Cuál fue el mejor momento del año para Beto?')).toBeInTheDocument();
     await click('Un logro');
     await click('Confirmar');
-    await click(/Soy Ana/);
-    await screen.findByText(/Turno de Ana/);
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
     await click('Un logro');
     await click('Confirmar');
-    await screen.findByText('¿Cuál fue el mejor momento del año para Beto?');
+    await screen.findByText('¿Cuál fue el mejor momento del año para Ana?');
     await click('Un día normal juntos');
     await click('Confirmar');
-    expect(await screen.findByText('Beto le atinó')).toBeInTheDocument();
-    expect(screen.getByText('Ana no le atinó')).toBeInTheDocument();
+    expect(await screen.findByText('Ana le atinó')).toBeInTheDocument();
+    expect(screen.getByText('Beto no le atinó')).toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
   });
 });
@@ -93,12 +94,12 @@ describe('RankOrder', () => {
     await click('Subir Fe');
     await click('Subir Fe');
     await click('Confirmar');
-    await click(/Soy Ana/);
-    await screen.findByText(/Turno de Ana/);
+    await click(/Soy Beto/);
+    await screen.findByText(/Turno de Beto/);
     await click('Confirmar');
     const tops = await screen.findAllByTestId('top3');
-    expect(tops[0]).toHaveTextContent(/1\.\s*Tiempo juntos/);
-    expect(tops[1]).toHaveTextContent(/1\.\s*Fe/);
+    expect(tops[0]).toHaveTextContent(/1\.\s*Fe/);
+    expect(tops[1]).toHaveTextContent(/1\.\s*Tiempo juntos/);
   });
 });
 

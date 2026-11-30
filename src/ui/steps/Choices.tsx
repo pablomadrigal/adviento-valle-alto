@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Reorder, useDragControls } from 'framer-motion';
+import { motion, Reorder, useDragControls } from 'framer-motion';
 import type { Who } from '../../engine/types';
 import type { StepProps } from '../stepProps';
 import { fill } from '../text';
@@ -7,6 +7,7 @@ import OptionList from './OptionList';
 import Sequential from './Sequential';
 import Reveal, { RevealCard } from './Reveal';
 import TalkTimer from './TalkTimer';
+import Together from '../Together';
 
 function PickAndConfirm({ title, options, onConfirm }: { title: string; options: string[]; onConfirm: (v: string) => void }) {
   const [sel, setSel] = useState<string>();
@@ -42,7 +43,7 @@ export function JointChoice({ step, state, dispatch }: StepProps) {
   if (!joint) {
     return (
       <div>
-        <p className="pill">👫 Los dos juntos · {step.hint ?? 'Platíquenlo y elijan'}</p>
+        <Together sub={step.hint ?? 'Platíquenlo y elijan una opción'} />
         <PickAndConfirm title={fill(step.prompt, state)} options={step.options ?? []} onConfirm={(v) => dispatch({ type: 'answer', stepId: step.id, who: 'joint', value: v })} />
       </div>
     );
@@ -57,9 +58,10 @@ export function JointChoice({ step, state, dispatch }: StepProps) {
   );
 }
 
+const other = (w: Who): Who => (w === 'a' ? 'b' : 'a');
+
 export function SelfGuess(props: StepProps) {
   const { step, state, dispatch } = props;
-  const other = (w: Who): Who => (w === 'a' ? 'b' : 'a');
   return (
     <Sequential
       props={props}
@@ -98,6 +100,52 @@ export function SelfGuess(props: StepProps) {
         );
       }}
     />
+  );
+}
+
+export function Spotlight(props: StepProps) {
+  const { step, state, dispatch } = props;
+  const ans = state.answers[step.id];
+  const owner: Who = ans?.a !== undefined ? 'a' : ans?.b !== undefined ? 'b' : state.turn === 'b' ? 'b' : 'a';
+  const guesser = other(owner);
+  const banner = (
+    <p className="pill" style={{ fontSize: 15, background: 'rgba(237,147,177,0.18)', color: 'var(--pink)' }}>🔦 En el foco: {state.names[owner]}</p>
+  );
+  return (
+    <div>
+      <Sequential
+        props={props}
+        talkOnly={owner}
+        input={(who) => (
+          <div>
+            {banner}
+            {who === owner ? (
+              <PickAndConfirm title={fill(step.prompt, state, who)} options={step.options ?? []} onConfirm={(v) => dispatch({ type: 'answer', stepId: step.id, who, value: v })} />
+            ) : (
+              <PickAndConfirm title={fill(step.guessPrompt ?? '', state, who)} options={step.options ?? []} onConfirm={(v) => dispatch({ type: 'guess', stepId: step.id, who, value: v })} />
+            )}
+          </div>
+        )}
+        reveal={() => {
+          const answer = String(ans[owner]);
+          const guess = guesser === 'a' ? ans.guessA : ans.guessB;
+          const hit = guess === answer;
+          return (
+            <div>
+              {banner}
+              <h2>{fill(step.prompt, state, owner)}</h2>
+              <RevealCard name={`${state.names[owner]} eligió`}>
+                <span style={{ fontSize: 22 }}>{answer}</span>
+              </RevealCard>
+              <motion.p className="center serif" style={{ fontSize: 22, margin: '12px 0 0', color: hit ? 'var(--ok)' : 'var(--soft)' }} initial={{ scale: 0 }} animate={{ scale: [0, 1.15, 1] }} transition={{ delay: 0.5 }}>
+                {hit ? `¡${state.names[guesser]} le atinó!` : `${state.names[guesser]} no le atinó`}
+              </motion.p>
+              {!hit && <p className="center small muted" style={{ margin: 0 }}>{state.names[guesser]} dijo: {guess}</p>}
+            </div>
+          );
+        }}
+      />
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { initialState, reduce, currentStep, starterFor } from '../../src/engine/flow';
+import { initialState, reduce, currentStep, starterFor, ownerFor } from '../../src/engine/flow';
 import type { Step, GameState, Action } from '../../src/engine/types';
 
 const steps: Step[] = [
@@ -101,5 +101,31 @@ describe('flow reducer', () => {
     expect(s.purpose).toBe('Rezar');
     s = run([{ type: 'reset' }], s);
     expect(s).toEqual(initialState());
+  });
+});
+
+describe('spotlight (en el foco)', () => {
+  const sp: Step[] = [
+    { id: 'x1', vela: 1, kind: 'secretChoice', essential: true, prompt: 'X', options: ['p', 'q'] },
+    { id: 'f1', vela: 1, kind: 'spotlight', essential: true, prompt: 'F1', guessPrompt: 'G1', options: ['p', 'q'] },
+    { id: 'f2', vela: 2, kind: 'spotlight', essential: true, prompt: 'F2', guessPrompt: 'G2', options: ['p', 'q'], scored: true },
+  ];
+  const go = (actions: Action[], s: GameState = initialState()) => actions.reduce((st, a) => reduce(st, a, sp), s);
+
+  it('owners alternate between spotlight steps and the owner always answers first', () => {
+    expect(ownerFor(1, sp)).toBe('a');
+    expect(ownerFor(2, sp)).toBe('b');
+    expect(starterFor(1, sp)).toBe('a');
+    expect(starterFor(2, sp)).toBe('b');
+  });
+
+  it('owner answers, handoff to the guesser, guesser guesses, scored hit adds 100', () => {
+    let s = go([{ type: 'start', a: 'A', b: 'B' }, { type: 'next' }, { type: 'next' }]);
+    expect(s.turn).toBe('b');
+    s = go([{ type: 'confirmHandoff' }, { type: 'answer', stepId: 'f2', who: 'b', value: 'q' }], s);
+    expect(s.turn).toBe('a');
+    expect(s.handoffPending).toBe(true);
+    s = go([{ type: 'confirmHandoff' }, { type: 'guess', stepId: 'f2', who: 'a', value: 'q' }], s);
+    expect(s.points).toBe(100);
   });
 });

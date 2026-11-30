@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { VELAS, STEPS, PURPOSE_POOL, UNIVERSAL_PURPOSES, PASOS_PRUEBA } from '../../src/content/velas';
 import { pickVariant, pickPurposes } from '../../src/engine/rules';
-import { reduce, initialState, currentStep } from '../../src/engine/flow';
+import { reduce, initialState, currentStep, ownerFor } from '../../src/engine/flow';
 import type { Marks } from '../../src/engine/types';
 
 describe('content', () => {
@@ -48,7 +48,7 @@ describe('content', () => {
       expect(s.prompt.trim()).not.toBe('');
       for (const o of s.options ?? []) expect(o.trim()).not.toBe('');
       if (s.kind === 'luz') expect(s.luzPrompt?.trim()).toBeTruthy();
-      if (s.kind === 'selfGuess') expect(s.guessPrompt).toBeTruthy();
+      if (s.kind === 'selfGuess' || s.kind === 'spotlight') expect(s.guessPrompt).toBeTruthy();
     }
     expect(UNIVERSAL_PURPOSES.length).toBeGreaterThanOrEqual(3);
   });
@@ -57,8 +57,15 @@ describe('content', () => {
     for (const s of STEPS.filter((x) => x.talk)) expect(s.talk!.seconds).toBe(30);
   });
 
+  it('has one spotlight per vela, with owners alternating', () => {
+    const idx = STEPS.map((s, i) => (s.kind === 'spotlight' ? i : -1)).filter((i) => i >= 0);
+    expect(idx.map((i) => STEPS[i].vela)).toEqual([1, 2, 3, 4]);
+    expect(idx.map((i) => ownerFor(i, STEPS))).toEqual(['a', 'b', 'a', 'b']);
+    for (const i of idx) expect(STEPS[i].guessPrompt).toContain('{other}');
+  });
+
   it('vela 3 guessing steps are scored', () => {
-    expect(STEPS.filter((s) => s.vela === 3 && s.kind === 'selfGuess').every((s) => s.scored)).toBe(true);
+    expect(STEPS.filter((s) => s.vela === 3 && (s.kind === 'selfGuess' || s.kind === 'spotlight')).every((s) => s.scored)).toBe(true);
   });
 
   it('exposes the playtest list of optional steps', () => {

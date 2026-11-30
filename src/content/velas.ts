@@ -57,8 +57,9 @@ export const STEPS: Step[] = [
     talk: { text: 'Cuéntale por qué pusiste tu punto ahí.', seconds: 30 },
   },
   {
-    id: 'v1-peso', vela: 1, kind: 'secretChoice', essential: false,
+    id: 'v1-peso', vela: 1, kind: 'spotlight', essential: false,
     prompt: 'Donde más te necesité este año fue…',
+    guessPrompt: '¿Dónde crees que más te necesitó {other} este año?',
     options: Object.values(PESO),
     talk: { text: 'Cuéntale el momento.', seconds: 30 },
   },
@@ -92,6 +93,13 @@ export const STEPS: Step[] = [
     prompt: 'Lo que más nos robó la paz este año fue…',
     options: Object.values(LADRON),
     talk: { text: '¿Lo ves igual? Cuéntale.', seconds: 30 },
+  },
+  {
+    id: 'v2-dentro', vela: 2, kind: 'spotlight', essential: false,
+    prompt: 'Lo que más me quitó la paz por dentro este año fue…',
+    guessPrompt: '¿Qué crees que le quitó más la paz por dentro a {other}?',
+    options: ['El miedo al futuro', 'La culpa', 'Sentirme solo', 'El enojo', 'La preocupación por alguien', 'No sentirme suficiente'],
+    talk: { text: 'Cuéntale por qué. Al final, que el otro te diga algo que te dé esperanza.', seconds: 30 },
   },
   {
     id: 'v2-discusion', vela: 2, kind: 'selfGuess', essential: false,
@@ -129,16 +137,11 @@ export const STEPS: Step[] = [
     options: ['Un viaje', 'Una fiesta familiar', 'Un logro', 'Un día normal juntos'],
   },
   {
-    id: 'v3-risa', vela: 3, kind: 'selfGuess', essential: false, scored: true,
+    id: 'v3-risa', vela: 3, kind: 'spotlight', essential: false, scored: true,
     prompt: 'Lo que más me hizo reír este año fue…',
-    guessPrompt: '¿Qué hizo reír más a {other} este año?',
+    guessPrompt: '¿Qué crees que hizo reír más a {other} este año?',
     options: ['Algo de la familia', 'Una ocurrencia tuya', 'Un oso que hice yo', 'Un video o un meme'],
-  },
-  {
-    id: 'v3-plan', vela: 3, kind: 'selfGuess', essential: false, scored: true,
-    prompt: 'Lo que más disfruto hacer contigo es…',
-    guessPrompt: '¿Qué es lo que más disfruta {other} hacer contigo?',
-    options: ['Salir a comer', 'Platicar sin prisa', 'Ver una serie juntos', 'Ir a Misa juntos', 'Viajar'],
+    talk: { text: '¡Cuéntale cuál fue!', seconds: 30 },
   },
   {
     id: 'v3-admiro', vela: 3, kind: 'selfGuess', essential: false, scored: true,
@@ -165,6 +168,13 @@ export const STEPS: Step[] = [
     hint: 'Ordénalo: lo más importante arriba',
     options: ['Tiempo juntos', 'Paz', 'Fe', 'Salud', 'Estabilidad', 'Familia'],
     talk: { text: 'Comparen sus primeros lugares. ¿Por qué lo pusieron ahí?', seconds: 30 },
+  },
+  {
+    id: 'v4-espero', vela: 4, kind: 'spotlight', essential: false,
+    prompt: 'Lo que más espero de esta Navidad es…',
+    guessPrompt: '¿Qué crees que espera más {other} de esta Navidad?',
+    options: ['Paz en casa', 'Tiempo en familia', 'Reconciliarme con alguien', 'Sentir a Dios cerca', 'Descansar de verdad', 'Un nuevo comienzo'],
+    talk: { text: 'Cuéntale por qué lo esperas.', seconds: 30 },
   },
   {
     id: 'v4-oracion', vela: 4, kind: 'silence', essential: false,

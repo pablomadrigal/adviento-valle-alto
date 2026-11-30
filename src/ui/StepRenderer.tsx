@@ -4,7 +4,7 @@ import type { StepProps } from './stepProps';
 import { fill } from './text';
 import { FlipChallenge, TimedChallenge, Silence, Luz, Ignite, Purpose } from './steps/Moments';
 import Final from './screens/Final';
-import { SecretChoice, JointChoice, SelfGuess, SecretSlider, RankOrder } from './steps/Choices';
+import { SecretChoice, JointChoice, SelfGuess, SecretSlider, RankOrder, Spotlight } from './steps/Choices';
 
 function Placeholder({ step, state, dispatch }: StepProps) {
   return (
@@ -19,6 +19,7 @@ export const REGISTRY: Partial<Record<StepKind, ComponentType<StepProps>>> = {
   secretChoice: SecretChoice,
   jointChoice: JointChoice,
   selfGuess: SelfGuess,
+  spotlight: Spotlight,
   secretSlider: SecretSlider,
   rankOrder: RankOrder,
   flipChallenge: FlipChallenge,
