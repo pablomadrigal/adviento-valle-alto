@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from './ui/useGame';
 import { STEPS, VELAS } from './content/velas';
@@ -9,6 +9,8 @@ import Corona from './ui/Corona';
 import StepRenderer from './ui/StepRenderer';
 import { clearState } from './engine/persist';
 import WaitGuide from './ui/screens/WaitGuide';
+import { CartaWrite, CartaOpen, CartaError } from './ui/screens/Carta';
+import { decodeCarta } from './carta/codec';
 
 function Game() {
   const { state, step, marks, dispatch } = useGame();
@@ -59,10 +61,30 @@ function Game() {
   );
 }
 
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return hash;
+}
+
+function Route({ hash }: { hash: string }) {
+  if (hash === '#escribir') return <CartaWrite />;
+  if (hash.startsWith('#carta=')) {
+    const c = decodeCarta(hash.slice('#carta='.length));
+    return c ? <CartaOpen carta={c} /> : <CartaError />;
+  }
+  return <Game />;
+}
+
 export default function App() {
+  const hash = useHash();
   return (
     <main className="app">
-      <Game />
+      <Route hash={hash} />
     </main>
   );
 }
